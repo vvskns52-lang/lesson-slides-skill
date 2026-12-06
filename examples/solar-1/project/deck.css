@@ -107,3 +107,11 @@ section.dark { background: #1C2B3A; color: #F5F3EE; }
 .fragment.visible { opacity: 1; transform: translateY(0); }
 .rise { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 110ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+.spin { animation: spin 40s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.float { animation: float 6s ease-in-out infinite; }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.fig { position: relative; flex: none; }
+.fig img { display: block; width: 100%; height: auto; }
+.ic img { display: block; height: 150px; width: auto; }
+.st .box img { display: block; height: 120px; width: auto; }

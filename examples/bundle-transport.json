@@ -1,0 +1,20 @@
+{
+  "title": "수송 수단과 운송 (1차시 수업 슬라이드)",
+  "sub": "중학교 기술·가정 ① · Ⅵ. 에너지와 수송",
+  "heading": "수송 수단과 운송 · 1차시",
+  "storageKey": "lesson_slides_transport_example",
+  "output": "수송_1차시_수업슬라이드.html",
+  "lessons": [
+    {
+      "lesson_no": 1,
+      "title": "수송 수단과 운송",
+      "pages": "",
+      "deck": "transport-1"
+    }
+  ],
+  "forbidden": [
+    "1점",
+    "배점",
+    "점수판"
+  ]
+}

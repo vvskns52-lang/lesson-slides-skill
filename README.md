@@ -34,11 +34,18 @@ anatomy는 Node.js와 크롬으로 그림을 만들고 검사하므로, 코드 �
 
 ## 예시
 
-`examples/` 에 이 스킬로 만든 **태양광과 태양열 1차시(15장)** 가 있습니다.
+`examples/` 에 두 개가 있습니다. 내려받아 크롬·엣지로 열면 바로 수업할 수 있어요.
 
-- `examples/태양광과태양열_1차시_수업슬라이드.html` — 내려받아 크롬·엣지로 열면 바로 수업할 수 있는 묶음 파일
-- `examples/solar-1/` — Claude 슬라이드 게시본 원본(`project/deck.json`, `deck.css`, `slides/*.html`)
-- `examples/bundle.json` — 묶음 파일을 다시 만드는 설정 (`python lesson-slides/scripts/bundle.py examples/bundle.json`)
+**대표 예시: 수송 수단과 운송 1차시 (18장)** — 실제 수업에 쓰는 덱
+- `examples/수송_1차시_수업슬라이드.html` — 묶음 파일
+- `examples/transport-1/` — Claude 슬라이드 원본 (`project/deck.json`, `slides/*.html`)
+- `examples/bundle-transport.json` — 묶음 파일 설정
+- 12장 '모둠 퀴즈'는 이 선생님의 실제 수업 방식이라 그대로 두었습니다. 스킬 0장 규칙(모둠 없음)과 다릅니다.
+
+**두 번째 예시: 태양광과 태양열 1차시 (15장)** — 대표 예시의 틀로 새로 만든 덱
+- `examples/태양광과태양열_1차시_수업슬라이드.html` — 묶음 파일
+- `examples/solar-1/` — Claude 슬라이드 원본 (`project/deck.json`, `deck.css`, `slides/*.html`)
+- `examples/bundle.json` — 묶음 파일 설정 (`python lesson-slides/scripts/bundle.py examples/bundle.json`)
 
 ## 폴더 구조
 

@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>태양광과 태양열 (1차시 수업 슬라이드)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  /* 인터넷이 없으면 컴퓨터에 깔린 글꼴(맑은 고딕 등)로 대신 보여 줍니다 */
+  @font-face {
+    font-family: 'BHS Local';
+    src: local('Black Han Sans'), local('Malgun Gothic Bold'), local('맑은 고딕 Bold'), local('Malgun Gothic');
+    font-weight: 400 900;
+  }
+  @font-face {
+    font-family: 'NSK Local';
+    src: local('Noto Sans KR'), local('Noto Sans CJK KR'), local('Malgun Gothic'), local('맑은 고딕');
+    font-weight: 100 900;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #111B24; color: #FBFAF7;
+    font-family: 'Noto Sans KR', 'NSK Local', 'Malgun Gothic', sans-serif;
+    user-select: none;
+  }
+
+  #app {
+    width: 100vw; height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px; padding: 10px 14px;
+    transition: padding-right 0.25s ease;
+  }
+  body.notes-open #app { padding-right: 454px; }
+
+  #viewport-wrap {
+    position: relative;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(251, 250, 247, 0.12);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #1C2B3A;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  #progress-track {
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 5px;
+    background: rgba(28, 43, 58, 0.18);
+    z-index: 15;
+    pointer-events: none;
+  }
+  #progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #F08A3C, #FFB36B);
+    transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 1920x1080 fixed stage */
+  #stage {
+    position: absolute;
+    top: 0; left: 0;
+    width: 1920px; height: 1080px;
+    transform-origin: top left;
+    transition: opacity 0.26s ease;
+  }
+  #stage.fading { opacity: 0.14; }
+
+  /* Strictly scoped slide base styles + elevated card polish */
+  #stage * { box-sizing: border-box; margin: 0; }
+  #stage section {
+    width: 1920px; height: 1080px;
+    position: relative; overflow: hidden;
+    word-break: keep-all;
+    color: #1C2B3A; background: #F5F3EE;
+    font-family: 'Noto Sans KR', 'NSK Local', 'Malgun Gothic', sans-serif;
+  }
+  #stage section > div[style*="background:#FBFAF7"],
+  #stage section > div[style*="background:#FFFFFF"] {
+    box-shadow: 0 14px 30px -14px rgba(28, 43, 58, 0.18), 0 2px 6px rgba(28, 43, 58, 0.05);
+    border: 1.5px solid rgba(28, 43, 58, 0.09);
+  }
+  #stage section > div[data-step-card] {
+    transition: opacity 0.34s ease, translate 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background-color 0.28s ease;
+  }
+  #stage section > div[data-step-card].step-current {
+    background: #FFFFFF !important;
+    box-shadow: 0 0 0 4px #F08A3C, 0 18px 36px -12px rgba(240, 138, 60, 0.36) !important;
+  }
+  #stage section > div[data-step-card].step-past {
+    opacity: 0.78;
+  }
+  /* 슬라이드 기본 글자 크기 (덱의 CSS가 있으면 그쪽이 이김) */
+  :where(#stage) h1 { font-size: 96px; font-weight: 600; line-height: 1.1; }
+  :where(#stage) h2 { font-size: 64px; font-weight: 600; line-height: 1.15; }
+  :where(#stage) h3 { font-size: 44px; font-weight: 600; line-height: 1.2; }
+  :where(#stage) p  { font-size: 32px; font-weight: 400; line-height: 1.4; }
+  /* 표: Slides가 그려 주는 가는 줄을 비슷하게 */
+  :where(#stage) table { border-collapse: collapse; width: 100%; }
+  :where(#stage) th, :where(#stage) td { padding: 0.35em 0.6em; text-align: left; border-bottom: 1px solid rgba(28, 43, 58, 0.16); }
+  :where(#stage) th { border-bottom: 2px solid rgba(28, 43, 58, 0.35); }
+  /* 예전 방식(인라인) 덱만: div 기본이 세로 flex */
+  #stage:not(.v5) div { display: flex; flex-direction: column; }
+  #stage div.emb { display: block; pointer-events: none; }
+
+  /* Build animations using individual CSS translate/scale properties (never overwrites inline transform!) */
+  #stage section > [data-build-in] {
+    transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                translate 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                scale 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #stage section > [data-build-in].b-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  #stage section > [data-build-in^="rise"].b-hidden  { translate: 0 28px; }
+  #stage section > [data-build-in^="drop"].b-hidden  { translate: 0 -28px; }
+  #stage section > [data-build-in^="left"].b-hidden  { translate: -34px 0; }
+  #stage section > [data-build-in^="right"].b-hidden { translate: 34px 0; }
+  #stage section > [data-build-in^="scale"].b-hidden { scale: 0.88; }
+  #stage section > [data-build-in^="pop"].b-hidden   { scale: 0.84; translate: 0 10px; }
+  #stage section > [data-build-in].b-shown {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  /* Control bar centered right below the slide */
+  #controls {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px;
+    background: #1C2B3A;
+    border: 1px solid rgba(251, 250, 247, 0.14);
+    border-radius: 16px;
+    padding: 6px 14px;
+    min-height: 62px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    z-index: 20;
+  }
+  .ctrl-btn {
+    height: 58px;
+    padding: 0 20px;
+    border: 1px solid rgba(251, 250, 247, 0.18);
+    border-radius: 12px;
+    background: #263A4E;
+    color: #FBFAF7;
+    font-family: inherit;
+    font-size: 20px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .ctrl-btn:hover { background: #314B63; }
+  .ctrl-btn:active { transform: scale(0.97); }
+  .ctrl-btn.primary {
+    background: #F08A3C; color: #1C2B3A;
+    border-color: #F08A3C; padding: 0 26px; font-weight: 900;
+  }
+  .ctrl-btn.primary:hover { background: #F59B56; }
+  .ctrl-btn.active-toggle { border-color: #F08A3C; color: #F08A3C; }
+  .ctrl-btn svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2.2; fill: none; flex-shrink: 0; }
+
+  #status-pill {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 190px; padding: 0 14px;
+  }
+  #status-text { font-size: 19px; font-weight: 800; color: #FBFAF7; letter-spacing: 0.02em; }
+  #step-dots { display: flex; gap: 6px; margin-top: 5px; min-height: 10px; align-items: center; }
+  .sdot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: rgba(251, 250, 247, 0.25);
+    transition: background 0.2s, transform 0.2s;
+  }
+  .sdot.done { background: #F08A3C; transform: scale(1.15); }
+
+  @media (max-width: 960px) {
+    .ctrl-btn .btn-lbl { display: none; }
+    .ctrl-btn { padding: 0 14px; }
+    #status-pill { min-width: 135px; }
+  }
+
+  /* Speaker Notes Right Drawer (closed by default so students never see it!) */
+  #notes-drawer {
+    position: fixed; top: 0; right: 0; width: 440px; height: 100vh;
+    background: #182532; border-left: 2px solid #2E455B;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    z-index: 50;
+    display: flex; flex-direction: column;
+    user-select: text;
+  }
+  body.notes-open #notes-drawer { transform: translateX(0); }
+  #notes-header {
+    padding: 18px 22px; background: #1C2B3A;
+    border-bottom: 1px solid rgba(251, 250, 247, 0.12);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  #notes-header h3 { font-size: 20px; font-weight: 800; color: #F08A3C; }
+  #notes-close {
+    background: transparent; border: 1px solid rgba(251,250,247,0.25);
+    color: #FBFAF7; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 700;
+  }
+  #notes-slide-title {
+    padding: 14px 22px; background: #213244;
+    font-size: 17px; font-weight: 700; color: #FBFAF7;
+    border-bottom: 1px solid rgba(251,250,247,0.08);
+  }
+  #notes-body {
+    flex: 1; overflow-y: auto; padding: 20px 22px;
+    font-size: 17px; line-height: 1.68; color: #E5ECF2;
+    white-space: pre-wrap;
+  }
+  #notes-shortcuts {
+    padding: 12px 22px; background: #141F2A;
+    font-size: 13px; color: #9FB0C2; line-height: 1.5;
+    border-top: 1px solid rgba(251,250,247,0.08);
+  }
+
+  /* TOC Overlay (shown initially for multi-lesson bundle) */
+  #toc-overlay {
+    position: fixed; inset: 0;
+    background: #14202B;
+    z-index: 80;
+    display: none; flex-direction: column;
+    padding: 28px 38px;
+    overflow-y: auto;
+  }
+  #toc-overlay.open { display: flex; }
+  #toc-top {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    max-width: 1520px; width: 100%; margin: 0 auto 22px;
+  }
+  #toc-brand span { font-size: 15px; font-weight: 800; color: #F08A3C; letter-spacing: 0.04em; }
+  #toc-brand h1 {
+    font-family: 'Black Han Sans', 'BHS Local', 'Malgun Gothic', sans-serif;
+    font-size: 38px; font-weight: 400; color: #FBFAF7; margin-top: 4px;
+  }
+  #toc-actions { display: flex; gap: 12px; align-items: center; }
+  #resume-btn {
+    display: none; height: 52px; padding: 0 24px;
+    background: #F08A3C; color: #1C2B3A; border: none; border-radius: 12px;
+    font-size: 18px; font-weight: 900; cursor: pointer;
+  }
+  #toc-close-btn {
+    height: 52px; padding: 0 20px;
+    background: #263A4E; color: #FBFAF7; border: 1px solid rgba(251,250,247,0.2);
+    border-radius: 12px; font-size: 17px; font-weight: 700; cursor: pointer;
+  }
+  #toc-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px;
+    max-width: 1520px; width: 100%; margin: 0 auto; flex: 1; min-height: 0;
+  }
+  @media (max-width: 1080px) { #toc-grid { grid-template-columns: 1fr; } }
+  .lesson-col {
+    background: #1C2B3A; border: 1px solid rgba(251,250,247,0.14);
+    border-radius: 20px; padding: 22px;
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .lesson-badge {
+    display: inline-block; align-self: flex-start;
+    background: rgba(240,138,60,0.18); color: #F08A3C;
+    font-size: 15px; font-weight: 800; padding: 5px 14px; border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .lesson-col h2 { font-size: 26px; font-weight: 800; color: #FBFAF7; margin-bottom: 6px; }
+  .lesson-meta { font-size: 15px; color: #9FB0C2; margin-bottom: 16px; }
+  .start-lesson-btn {
+    height: 48px; width: 100%; border: none; border-radius: 12px;
+    background: #2E6FA7; color: #FBFAF7; font-size: 17px; font-weight: 800;
+    cursor: pointer; margin-bottom: 16px; transition: background 0.15s;
+  }
+  .start-lesson-btn:hover { background: #3981BF; }
+  .slide-list {
+    flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+    padding-right: 4px;
+  }
+  .slide-item {
+    background: #243648; border: 1px solid transparent; border-radius: 10px;
+    padding: 10px 12px; color: #E5ECF2; font-size: 15px; font-weight: 600;
+    display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: left;
+  }
+  .slide-item:hover { background: #2D445B; border-color: rgba(240,138,60,0.5); }
+  .slide-item.current { border-color: #F08A3C; background: #2D445B; }
+  .s-num { font-weight: 800; color: #9FB0C2; min-width: 26px; }
+  .s-ttl { flex: 1; }
+  .q-tag {
+    background: #F08A3C; color: #1C2B3A; font-size: 12px; font-weight: 900;
+    padding: 2px 8px; border-radius: 10px; flex-shrink: 0;
+  }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap">
+<style>
+#stage[data-l="0"] section{ font-family: 'Noto Sans KR', Arial, sans-serif; color: #1C2B3A; }
+#stage[data-l="0"] section{ background: #F5F3EE; color: #1C2B3A; padding: 128px 128px 160px; counter-increment: page; display: flex; flex-direction: column; gap: 40px; }
+#stage[data-l="0"] section.dark{ background: #1C2B3A; color: #F5F3EE; }
+#stage[data-l="0"] .head{ display: flex; flex-direction: column; gap: 12px; }
+#stage[data-l="0"] .eyebrow{ font-size: 28px; font-weight: 700; color: #B04E15; }
+#stage[data-l="0"] .dark .eyebrow{ color: #F08A3C; }
+#stage[data-l="0"] .ttl{ font-family: 'Black Han Sans', 'Noto Sans KR', sans-serif; font-size: 64px; font-weight: 400; line-height: 1.2; }
+#stage[data-l="0"] .lead{ font-size: 32px; line-height: 1.5; color: #4A5563; }
+#stage[data-l="0"] .dark .lead{ color: #C9D4DE; }
+#stage[data-l="0"] .foot{ position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: #6B7076; }
+#stage[data-l="0"] .dark .foot{ color: #9FB0C2; }
+#stage[data-l="0"] .foot::after{ content: ' · ' counter(page); }
+#stage[data-l="0"] .row{ display: flex; gap: 32px; }
+#stage[data-l="0"] .col{ display: flex; flex-direction: column; gap: 24px; }
+#stage[data-l="0"] .card{ background: #FBFAF7; border: 2px solid #E4DED3; border-radius: 20px; padding: 32px 36px; display: flex; flex-direction: column; gap: 12px; }
+#stage[data-l="0"] .card h3{ font-size: 44px; font-weight: 700; line-height: 1.25; }
+#stage[data-l="0"] .card p{ font-size: 32px; line-height: 1.45; color: #4A5563; }
+#stage[data-l="0"] .card .tag{ font-size: 24px; font-weight: 700; color: #B04E15; }
+#stage[data-l="0"] p.num, #stage[data-l="0"] .card .num{ width: 72px; height: 72px; border-radius: 36px; background: #1C2B3A; color: #F5F3EE; font-size: 36px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+#stage[data-l="0"] .step{ flex: 1; }
+#stage[data-l="0"] .card.step .num{ background: #F08A3C; color: #1C2B3A; }
+#stage[data-l="0"] .src{ font-size: 24px; color: #6B7076; }
+#stage[data-l="0"] .qbadge{ align-self: flex-start; background: #F08A3C; color: #1C2B3A; font-size: 28px; font-weight: 700; padding: 6px 22px; border-radius: 999px; }
+#stage[data-l="0"] .oxrow{ display: flex; align-items: center; gap: 28px; background: #FBFAF7; border: 2px solid #E4DED3; border-radius: 18px; padding: 22px 30px; }
+#stage[data-l="0"] .oxrow .qn{ font-size: 32px; font-weight: 700; color: #6B7076; width: 48px; }
+#stage[data-l="0"] .oxrow .qt{ flex: 1; font-size: 36px; line-height: 1.35; }
+#stage[data-l="0"] .ans, #stage[data-l="0"] .card .ans{ font-size: 32px; font-weight: 700; padding: 8px 22px; border-radius: 14px; white-space: nowrap; }
+#stage[data-l="0"] .ans.o, #stage[data-l="0"] .card .ans.o{ background: #DCE9F5; color: #1F4E7A; }
+#stage[data-l="0"] .ans.x, #stage[data-l="0"] .card .ans.x{ background: #FBE3CF; color: #8A3A0C; }
+#stage[data-l="0"] .ans.n, #stage[data-l="0"] .card .ans.n{ background: #E6E3DC; color: #1C2B3A; }
+#stage[data-l="0"] .fragment{ opacity: 0; transform: translateY(24px); transition: opacity .4s ease, transform .4s ease; }
+#stage[data-l="0"] .fragment.visible{ opacity: 1; transform: translateY(0); }
+#stage[data-l="0"] .rise{ animation: rise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 120ms); }
+@keyframes rise{ from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+#stage[data-l="0"] .tbl{ font-size: 30px; color: #1C2B3A; }
+#stage[data-l="0"] .tbl th{ font-weight: 700; }
+#stage[data-l="0"] .fig{ background: #EDEAE2; border-radius: 20px; display: flex; align-items: center; justify-content: center; }
+#stage[data-l="0"] .cap{ font-size: 32px; font-weight: 700; text-align: center; }
+#stage[data-l="0"] .cap span{ color: #B04E15; }
+#stage[data-l="0"] .arrow{ font-size: 48px; color: #9A9A96; align-self: center; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div id="viewport-wrap" title="클릭: 다음 단계 / 왼쪽 끝 클릭: 이전">
+    <div id="progress-track"><div id="progress-fill"></div></div>
+    <div id="stage"></div>
+  </div>
+
+  <nav id="controls" aria-label="슬라이드 조작 줄">
+    <button class="ctrl-btn" id="btn-toc" type="button" title="목차 열기 (M)">
+      <svg viewBox="-3 -3 30 30"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span class="btn-lbl">목차</span>
+    </button>
+    <button class="ctrl-btn" id="btn-prev" type="button" title="이전 단계/장 (←)">
+      <svg viewBox="-3 -3 30 30"><polyline points="15 18 9 12 15 6"/></svg>
+      <span class="btn-lbl">이전</span>
+    </button>
+    <div id="status-pill">
+      <div id="status-text">1차시 · 01 / 18</div>
+      <div id="step-dots"></div>
+    </div>
+    <button class="ctrl-btn primary" id="btn-next" type="button" title="다음 단계/장 (→ / Space)">
+      <span class="btn-lbl">다음</span>
+      <svg viewBox="-3 -3 30 30"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <button class="ctrl-btn" id="btn-notes" type="button" title="발표자 노트 (N)">
+      <svg viewBox="-3 -3 30 30"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+      <span class="btn-lbl">노트</span>
+    </button>
+    <button class="ctrl-btn" id="btn-fs" type="button" title="전체 화면 (F)">
+      <svg viewBox="-3 -3 30 30"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      <span class="btn-lbl">전체 화면</span>
+    </button>
+  </nav>
+</div>
+
+<aside id="notes-drawer" aria-label="발표자 노트">
+  <div id="notes-header">
+    <h3>발표자 노트 (선생님용)</h3>
+    <button id="notes-close" type="button">닫기 (N)</button>
+  </div>
+  <div id="notes-slide-title"></div>
+  <div id="notes-body"></div>
+  <div id="notes-shortcuts">
+    단축키: [→·Space·Enter] 다음 | [←] 이전 | [M] 목차 | [N] 노트 | [F] 전체화면 | [1~9] 각 차시 첫 장
+  </div>
+</aside>
+
+<div id="toc-overlay" role="dialog" aria-label="전체 차시 목차">
+  <div id="toc-top">
+    <div id="toc-brand">
+      <span>중학교 기술·가정 ① · Ⅵ. 에너지와 수송</span>
+      <h1>친환경 에너지 자원 · 태양광과 태양열</h1>
+    </div>
+    <div id="toc-actions">
+      <button id="resume-btn" type="button">이어서 보기</button>
+      <button id="toc-close-btn" type="button">현재 슬라이드로 닫기</button>
+    </div>
+  </div>
+  <div id="toc-grid"></div>
+</div>
+
+<script>
+const DATA = {"storageKey":"lesson_slides_solar_example","lessons":[{"lesson_no":1,"title":"태양광과 태양열","pages":"교과서 216~219쪽","v5":true,"slides":[{"id":"cover","title":"태양광과 태양열","html":"<section id=\"cover\" data-transition=\"fade\" style=\"padding:128px\">\n<div class=\"head\" style=\"position:absolute;left:128px;top:300px;width:740px\">\n<p class=\"eyebrow\">Ⅵ. 에너지와 수송 · 친환경 에너지 자원 · 1차시<\/p>\n<h1 class=\"ttl\" style=\"font-size:112px;line-height:1.1\">태양광과<br>태양열<\/h1>\n<p class=\"lead\" style=\"margin-top:12px\">햇빛을 전기와 열로 바꾸는 두 가지 방법<\/p>\n<\/div>\n<p class=\"src\" style=\"position:absolute;left:128px;top:860px;width:700px;font-size:28px\">교과서 216~219쪽 · 윤슬중 기술 이주형T<\/p>\n<div class=\"emb\" data-e=\"0\" style=\"position:absolute;left:900px;top:128px;width:892px;height:824px\"><\/div>\n\n<\/section>","embeds":["<div class=\"eroot\"><style>\n.eroot,.eroot{margin:0}\nsvg{display:block}\n.q{animation:typ 1.6s steps(14,end) .3s both}\n@keyframes typ{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}\n.box{animation:boxin .5s ease-out .1s both}\n@keyframes boxin{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}\n.boxgo{animation:boxup .7s cubic-bezier(.2,.7,.2,1) 2.4s both}\n@keyframes boxup{to{transform:translateY(-180px) scale(.8);opacity:.35}}\n.ln{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 1s ease-out both}\n.i1 .ln{animation-delay:2.7s}.ar{animation-delay:3.6s!important}.i2 .ln{animation-delay:3.0s}.i3 .ln{animation-delay:3.3s}\n@keyframes draw{to{stroke-dashoffset:0}}\n.ic{transform-box:fill-box;transform-origin:center}\n.i1{animation:pop .5s ease-out 2.7s both}.i2{animation:pop .5s ease-out 3.0s both}.i3{animation:pop .5s ease-out 3.3s both}\n@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}\n.fl{animation:fl 4s ease-in-out 4.3s infinite alternate}\n@keyframes fl{to{transform:translateY(-12px)}}\n.ring{transform-box:fill-box;transform-origin:center;animation:ring 1.2s ease-out 4s both}\n@keyframes ring{0%{opacity:0;transform:scale(.3)}5%{opacity:.8}100%{opacity:0;transform:scale(1.8)}}\n@media (prefers-reduced-motion:reduce){*{animation:none!important;clip-path:none!important;stroke-dashoffset:0!important}}\n<\/style>\n<svg width=\"892\" height=\"824\" viewBox=\"54 180 892 824\">\n <g class=\"boxgo\"><g class=\"box\">\n  <rect x=\"140\" y=\"470\" width=\"720\" height=\"110\" rx=\"55\" fill=\"#FBFAF7\" stroke=\"#1C2B3A\" stroke-width=\"3\"/>\n  <g class=\"q\"><text x=\"200\" y=\"540\" font-family=\"Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif\" font-size=\"40\" font-weight=\"700\" fill=\"#1C2B3A\">햇빛으로 전기를 만들 수 있을까?<\/text><\/g>\n <\/g><\/g>\n <circle class=\"ring\" cx=\"500\" cy=\"660\" r=\"200\" fill=\"none\" stroke=\"#F08A3C\" stroke-width=\"6\"/>\n <g class=\"fl\">\n  <path class=\"ln ar\" d=\"M386 660h30m-12-12 12 12-12 12M598 660h30m-12-12 12 12-12 12\" fill=\"none\" stroke=\"#9a9a96\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <g transform=\"translate(230 600)\"><g class=\"ic i1\"><circle class=\"ln\" cx=\"60\" cy=\"60\" r=\"42\" fill=\"none\" stroke=\"#F08A3C\" stroke-width=\"8\"/><path class=\"ln\" d=\"M60 0V-20M60 120v20M0 60h-20M120 60h20M18 18l-14-14M102 102l14 14M102 18l14-14M18 102l-14 14\" stroke=\"#F08A3C\" stroke-width=\"8\" stroke-linecap=\"round\"/><\/g><\/g>\n  <g transform=\"translate(420 600)\"><g class=\"ic i2\"><path class=\"ln\" d=\"M10 110L40 10h80l30 100z M30 45h105 M20 78h125 M70 10l-8 100 M95 10l8 100\" fill=\"none\" stroke=\"#2E6FA7\" stroke-width=\"7\" stroke-linejoin=\"round\"/><\/g><\/g>\n  <g transform=\"translate(640 600)\"><g class=\"ic i3\"><path class=\"ln\" d=\"M70 0L25 70h40l-15 60 60-85H70l20-45z\" fill=\"none\" stroke=\"#1C2B3A\" stroke-width=\"8\" stroke-linejoin=\"round\"/><\/g><\/g>\n <\/g>\n<\/svg>\n<\/div>"],"notes":"[교과서 216쪽] 1분. 표지 그림은 5초쯤 움직인 뒤 멈춰요(편집 화면에서는 마지막 장면이 보여요). 그림 속 질문 \"햇빛으로 전기를 만들 수 있을까?\"를 소리 내어 읽고 다음 장으로.","quiz":false},{"id":"goals","title":"학습 목표","html":"<section id=\"goals\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"eyebrow\">오늘 배울 것<\/p><h2 class=\"ttl\">학습 목표<\/h2><\/div>\n<div class=\"col\" style=\"gap:28px\">\n<div class=\"card rise\" style=\"--i:1;flex-direction:row;align-items:center;gap:32px\"><p class=\"num\">1<\/p><p style=\"font-size:40px;color:#1C2B3A\">태양광 발전과 태양열 이용의 원리를 설명할 수 있다.<\/p><\/div>\n<div class=\"card rise\" style=\"--i:2;flex-direction:row;align-items:center;gap:32px\"><p class=\"num\">2<\/p><p style=\"font-size:40px;color:#1C2B3A\">생활 속 장치가 태양광인지 태양열인지 구분할 수 있다.<\/p><\/div>\n<\/div>\n<p class=\"lead\">퀴즈는 손 들기·팔로 O/X·손가락 번호로 해요. 점수는 없어요.<\/p>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"[교과서 216쪽] 1분.\n시간 배분(45분): 01 표지 1분 · 02 목표 1분 · 03 생각 열기 3분 · 04 상식 O/X 3분 · 05 빛과 열 3분 · 06 태양광 원리 4분 · 07 셀·모듈·어레이 4분 · 08 분류 퀴즈 3분 · 09 태양열 이용 3분 · 10 태양열 발전 3분 · 11 확인 O/X 3분 · 12 비교표 3분 · 13 장점과 한계 3분 · 14 상황 퀴즈 3분 · 15 적용 2분 · 16 3줄 요약 2분 · 17 출구 질문 1분.\n퀴즈 장: 04, 08, 11, 14, 15. 진행은 손 들기, 팔로 O/X, 손가락 번호. 점수 규칙 없음.","quiz":false},{"id":"open","title":"세 장치 모두 햇빛을 써요. 무엇이 다를까요?","html":"<section id=\"open\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"eyebrow\">생각 열기<\/p><h2 class=\"ttl\">세 장치 모두 햇빛을 써요. 무엇이 다를까요?<\/h2><\/div>\n<div class=\"row\">\n<div class=\"card rise\" style=\"--i:1;flex:1\"><p class=\"tag\">교실<\/p><h3>계산기<\/h3><p>건전지 없이도 화면이 켜지는 작은 검은 판<\/p><\/div>\n<div class=\"card rise\" style=\"--i:2;flex:1\"><p class=\"tag\">아파트·학교 옥상<\/p><h3>파란 판<\/h3><p>네모 칸이 촘촘히 붙은 넓은 판<\/p><\/div>\n<div class=\"card rise\" style=\"--i:3;flex:1\"><p class=\"tag\">시골 지붕<\/p><h3>물통 달린 판<\/h3><p>판 위에 둥근 물통이 얹혀 있음<\/p><\/div>\n<\/div>\n<p class=\"lead fragment\">힌트: 하나는 물을 데우고, 둘은 전기를 만들어요.<\/p>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"[교과서 216쪽 · 교과서 밖 예] 3분. \"본 적 있는 사람 손!\"으로 시작. 한두 명에게 어디서 봤는지 묻고, 클릭해서 힌트를 보여 준 뒤 \"어느 것이 물을 데울까?\" 손가락 번호로 답하게 한다(정답 3번). 교과서 생각 열기 그림이 있으면 이 장에 함께 넣는다.","quiz":false},{"id":"quiz-ox1","title":"에너지 상식 O/X","html":"<section id=\"quiz-ox1\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"qbadge\">퀴즈 · 팔로 O/X<\/p><h2 class=\"ttl\">에너지 상식 O/X<\/h2><\/div>\n<div class=\"col\" style=\"gap:18px\">\n<div class=\"oxrow\"><p class=\"qn\">1<\/p><p class=\"qt\">태양 에너지는 많이 쓸수록 줄어들어 언젠가 바닥난다.<\/p><p class=\"ans x fragment\">X 아니에요<\/p><\/div>\n<div class=\"oxrow\"><p class=\"qn\">2<\/p><p class=\"qt\">햇빛으로 물을 데울 수 있다.<\/p><p class=\"ans o fragment\">O 맞아요<\/p><\/div>\n<div class=\"oxrow\"><p class=\"qn\">3<\/p><p class=\"qt\">계산기 속 태양 전지는 빛을 전기로 바꾼다.<\/p><p class=\"ans o fragment\">O 맞아요<\/p><\/div>\n<div class=\"oxrow\"><p class=\"qn\">4<\/p><p class=\"qt\">태양광 발전은 밤에도 낮과 똑같이 전기를 만든다.<\/p><p class=\"ans x fragment\">X 아니에요<\/p><\/div>\n<\/div>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"[교과서 216쪽] 3분. 문제를 읽고 팔로 O/X를 함께 든 뒤 클릭해 정답을 하나씩 연다. 4번: 해가 없으면 전기를 만들지 못해서 배터리에 저장해 두고 쓴다.","quiz":true},{"id":"two-ways","title":"햇빛에서 쓰는 것은 두 가지예요","html":"<section id=\"two-ways\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"eyebrow\">개념 · 태양 에너지<\/p><h2 class=\"ttl\">햇빛에서 쓰는 것은 두 가지예요<\/h2><\/div>\n<div class=\"row\">\n<div class=\"card\" style=\"flex:1;border-top:10px solid #2E6FA7\"><p class=\"tag\" style=\"color:#1F4E7A\">태양광<\/p><h3>빛 → 전기<\/h3><p>태양 전지가 빛을 받아 바로 전기를 만들어요.<\/p><\/div>\n<div class=\"card\" style=\"flex:1;border-top:10px solid #F08A3C\"><p class=\"tag\">태양열<\/p><h3>열 → 물·공기 데우기<\/h3><p>햇빛의 열을 모아 물을 데우거나, 아주 뜨겁게 모아 전기도 만들어요.<\/p><\/div>\n<\/div>\n<p class=\"lead fragment\">이름 끝 글자로 기억해요: <b>광<\/b>(빛) · <b>열<\/b>(열)<\/p>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"[교과서 216~217쪽] 3분. 교과서 개념 그림을 이 장에 넣는다(그림 번호·쪽 표시). 클릭으로 기억법을 보여 준다.","quiz":false},{"id":"pv-steps","title":"태양광 발전은 이렇게 전기를 만들어요","html":"<section id=\"pv-steps\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"eyebrow\">원리 ① · 태양광 발전<\/p><h2 class=\"ttl\">태양광 발전은 이렇게 전기를 만들어요<\/h2><\/div>\n<div class=\"row\" style=\"align-items:stretch\">\n<div class=\"card step\"><p class=\"num\">1<\/p><h3 style=\"font-size:40px\">빛 받기<\/h3><p>햇빛이 태양 전지판에 닿아요.<\/p><\/div>\n<div class=\"card step fragment\"><p class=\"num\">2<\/p><h3 style=\"font-size:40px\">직류 전기<\/h3><p>태양 전지에서 한 방향으로 흐르는 전기가 생겨요.<\/p><\/div>\n<div class=\"card step fragment\"><p class=\"num\">3<\/p><h3 style=\"font-size:40px\">교류로 바꾸기<\/h3><p>인버터가 집에서 쓰는 전기로 바꿔요.<\/p><\/div>\n<div class=\"card step fragment\"><p class=\"num\">4<\/p><h3 style=\"font-size:40px\">쓰고 보내기<\/h3><p>집에서 쓰고, 남으면 전력망으로 보내요.<\/p><\/div>\n<\/div>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"[교과서 217쪽] 4분. 클릭할 때마다 단계 카드가 하나씩 나온다. '직류·교류'는 이름만 알려 주고 깊이 들어가지 않는다. 교과서 태양광 발전 그림이 있으면 카드 위에 넣는다.","quiz":false},{"id":"pv-3d","title":"작은 셀이 모여 큰 발전소가 돼요","html":"<section id=\"pv-3d\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"eyebrow\">3D로 보기 · 태양 전지<\/p><h2 class=\"ttl\">작은 셀이 모여 큰 발전소가 돼요<\/h2><\/div>\n<div class=\"row\" style=\"flex:1;gap:24px;align-items:stretch\">\n<div class=\"col\" style=\"flex:1;gap:16px\"><div class=\"fig\" style=\"height:420px\"><svg aria-label=\"태양 전지 셀 한 장: 은색 선이 그어진 남색 네모 판\" width=\"460\" height=\"420\" viewBox=\"0 0 460 420\"><g><polygon points=\"250.8,87.0 408.4,178.0 408.4,202.0 250.8,293.0 209.2,293.0 51.6,202.0 51.6,178.0 209.2,87.0\" fill=\"#20324d\"/><polygon points=\"250.8,77.0 408.4,168.0 408.4,192.0 250.8,283.0 209.2,283.0 51.6,192.0 51.6,168.0 209.2,77.0\" fill=\"#1f3f73\"/><line x1=\"227.2\" y1=\"71.6\" x2=\"417.7\" y2=\"181.6\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"220.1\" y1=\"75.7\" x2=\"410.6\" y2=\"185.7\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"213.0\" y1=\"79.8\" x2=\"403.5\" y2=\"189.8\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"205.9\" y1=\"83.9\" x2=\"396.4\" y2=\"193.9\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"198.8\" y1=\"88.0\" x2=\"389.3\" y2=\"198.0\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"191.6\" y1=\"92.1\" x2=\"382.2\" y2=\"202.1\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"184.5\" y1=\"96.3\" x2=\"375.1\" y2=\"206.2\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"177.4\" y1=\"100.4\" x2=\"367.9\" y2=\"210.4\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"170.3\" y1=\"104.5\" x2=\"360.8\" y2=\"214.5\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"163.2\" y1=\"108.6\" x2=\"353.7\" y2=\"218.6\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"156.1\" y1=\"112.7\" x2=\"346.6\" y2=\"222.7\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"149.0\" y1=\"116.8\" x2=\"339.5\" y2=\"226.8\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"141.9\" y1=\"120.9\" x2=\"332.4\" y2=\"230.9\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"134.7\" y1=\"125.0\" x2=\"325.3\" y2=\"235.0\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"127.6\" y1=\"129.1\" x2=\"318.1\" y2=\"239.1\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"120.5\" y1=\"133.2\" x2=\"311.0\" y2=\"243.2\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"113.4\" y1=\"137.3\" x2=\"303.9\" y2=\"247.3\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"106.3\" y1=\"141.4\" x2=\"296.8\" y2=\"251.4\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"99.2\" y1=\"145.5\" x2=\"289.7\" y2=\"255.5\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"92.1\" y1=\"149.6\" x2=\"282.6\" y2=\"259.6\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"84.9\" y1=\"153.8\" x2=\"275.5\" y2=\"263.8\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"77.8\" y1=\"157.9\" x2=\"268.4\" y2=\"267.9\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"70.7\" y1=\"162.0\" x2=\"261.2\" y2=\"272.0\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"63.6\" y1=\"166.1\" x2=\"254.1\" y2=\"276.1\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"56.5\" y1=\"170.2\" x2=\"247.0\" y2=\"280.2\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"49.4\" y1=\"174.3\" x2=\"239.9\" y2=\"284.3\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"42.3\" y1=\"178.4\" x2=\"232.8\" y2=\"288.4\" stroke=\"#8fa9cf\" stroke-width=\"0.8\"/><line x1=\"277.2\" y1=\"95.3\" x2=\"83.2\" y2=\"207.2\" stroke=\"#e8edf3\" stroke-width=\"3.4\"/><line x1=\"327.0\" y1=\"124.0\" x2=\"133.0\" y2=\"236.0\" stroke=\"#e8edf3\" stroke-width=\"3.4\"/><line x1=\"376.8\" y1=\"152.8\" x2=\"182.8\" y2=\"264.8\" stroke=\"#e8edf3\" stroke-width=\"3.4\"/><polygon points=\"209.2,77.0 250.8,77.0 339.6,128.2 120.4,128.2\" fill=\"#ffffff\" opacity=\".10\"/><\/g><\/svg><\/div><p class=\"cap\"><span>셀<\/span> · 전기를 만드는 한 장<\/p><\/div>\n<div class=\"col fragment\" style=\"flex:1;gap:16px\"><div class=\"fig\" style=\"height:420px\"><svg aria-label=\"셀 60장이 알루미늄 틀 안에 붙은 태양 전지 모듈\" width=\"460\" height=\"420\" viewBox=\"0 0 460 420\"><g><polygon points=\"462.6,118.5 192.4,329.6 192.4,339.6 462.6,128.5\" fill=\"#8a949e\"/><polygon points=\"17.4,228.6 192.4,329.6 192.4,339.6 17.4,238.6\" fill=\"#a9b2bb\"/><polygon points=\"287.6,17.5 462.6,118.5 192.4,329.6 17.4,228.6\" fill=\"#c9d0d6\"/><polygon points=\"287.6,24.6 452.2,119.6 192.4,322.5 27.8,227.5\" fill=\"#1f3f73\"/><line x1=\"295.9\" y1=\"29.4\" x2=\"36.1\" y2=\"232.2\" stroke=\"#9fb6d6\" stroke-width=\"0.8\"/><line x1=\"306.8\" y1=\"35.7\" x2=\"47.0\" y2=\"238.6\" stroke=\"#9fb6d6\" stroke-width=\"0.8\"/><line x1=\"323.3\" y1=\"45.2\" x2=\"63.5\" y2=\"248.1\" stroke=\"#9fb6d6\" stroke-width=\"0.8\"/><line x1=\"334.3\" y1=\"51.5\" x2=\"74.4\" y2=\"254.4\" stroke=\"#9fb6d6\" stroke-width=\"0.8\"/><line x1=\"350.7\" y1=\"61.0\" x2=\"90.9\" y2=\"263.9\" stroke=\"#9fb6d6\" stroke-width=\"0.8\"/><line x1=\"361.7\" y1=\"67.4\" x2=\"101.9\" y2=\"270.2\" stroke=\"#9fb6d6\" stroke-width=\"0.8\"/><line x1=\"378.1\" y1=\"76.9\" x2=\"118.3\" y2=\"279.8\" stroke=\"#9fb6d6\" stroke-width=\"0.8\"/><line x1=\"389.1\" y1=\"83.2\" x2=\"129.3\" y2=\"286.1\" stroke=\"#9fb6d6\" stroke-width=\"0.8\"/><line x1=\"405.6\" y1=\"92.7\" x2=\"145.7\" y2=\"295.6\" stroke=\"#9fb6d6\" stroke-width=\"0.8\"/><line x1=\"416.5\" y1=\"99.0\" x2=\"156.7\" y2=\"301.9\" stroke=\"#9fb6d6\" stroke-width=\"0.8\"/><line x1=\"433.0\" y1=\"108.5\" x2=\"173.2\" y2=\"311.4\" stroke=\"#9fb6d6\" stroke-width=\"0.8\"/><line x1=\"443.9\" y1=\"114.9\" x2=\"184.1\" y2=\"317.8\" stroke=\"#9fb6d6\" stroke-width=\"0.8\"/><line x1=\"315.1\" y1=\"40.4\" x2=\"55.2\" y2=\"243.3\" stroke=\"#e9eef3\" stroke-width=\"2.4\"/><line x1=\"342.5\" y1=\"56.3\" x2=\"82.7\" y2=\"259.2\" stroke=\"#e9eef3\" stroke-width=\"2.4\"/><line x1=\"369.9\" y1=\"72.1\" x2=\"110.1\" y2=\"275.0\" stroke=\"#e9eef3\" stroke-width=\"2.4\"/><line x1=\"397.3\" y1=\"87.9\" x2=\"137.5\" y2=\"290.8\" stroke=\"#e9eef3\" stroke-width=\"2.4\"/><line x1=\"424.8\" y1=\"103.8\" x2=\"164.9\" y2=\"306.7\" stroke=\"#e9eef3\" stroke-width=\"2.4\"/><line x1=\"261.7\" y1=\"44.9\" x2=\"426.2\" y2=\"139.9\" stroke=\"#e9eef3\" stroke-width=\"2.4\"/><line x1=\"235.7\" y1=\"65.2\" x2=\"400.2\" y2=\"160.2\" stroke=\"#e9eef3\" stroke-width=\"2.4\"/><line x1=\"209.7\" y1=\"85.5\" x2=\"374.2\" y2=\"180.5\" stroke=\"#e9eef3\" stroke-width=\"2.4\"/><line x1=\"183.7\" y1=\"105.8\" x2=\"348.3\" y2=\"200.8\" stroke=\"#e9eef3\" stroke-width=\"2.4\"/><line x1=\"157.7\" y1=\"126.1\" x2=\"322.3\" y2=\"221.1\" stroke=\"#e9eef3\" stroke-width=\"2.4\"/><line x1=\"131.7\" y1=\"146.3\" x2=\"296.3\" y2=\"241.3\" stroke=\"#e9eef3\" stroke-width=\"2.4\"/><line x1=\"105.8\" y1=\"166.6\" x2=\"270.3\" y2=\"261.6\" stroke=\"#e9eef3\" stroke-width=\"2.4\"/><line x1=\"79.8\" y1=\"186.9\" x2=\"244.3\" y2=\"281.9\" stroke=\"#e9eef3\" stroke-width=\"2.4\"/><line x1=\"53.8\" y1=\"207.2\" x2=\"218.3\" y2=\"302.2\" stroke=\"#e9eef3\" stroke-width=\"2.4\"/><polygon points=\"287.6,24.6 361.7,67.4 196.7,95.6\" fill=\"#ffffff\" opacity=\".14\"/><\/g><\/svg><\/div><p class=\"cap\"><span>모듈<\/span> · 셀을 이어 붙인 판<\/p><\/div>\n<div class=\"col fragment\" style=\"flex:1;gap:16px\"><div class=\"fig\" style=\"height:420px\"><svg aria-label=\"받침대 위에 모듈 여러 장을 비스듬히 세운 어레이\" width=\"560\" height=\"420\" viewBox=\"0 0 560 420\"><g><defs><g id=\"pm\"><line x1=\"-60.6\" y1=\"39.2\" x2=\"-60.6\" y2=\"68.1\" stroke=\"#7d8790\" stroke-width=\"4\"/><line x1=\"5.6\" y1=\"77.4\" x2=\"5.6\" y2=\"106.3\" stroke=\"#7d8790\" stroke-width=\"4\"/><line x1=\"1.6\" y1=\"-30.1\" x2=\"1.6\" y2=\"32.2\" stroke=\"#7d8790\" stroke-width=\"4\"/><line x1=\"67.7\" y1=\"8.0\" x2=\"67.7\" y2=\"70.4\" stroke=\"#7d8790\" stroke-width=\"4\"/><polygon points=\"79.7,6.2 8.0,86.2 8.0,89.9 79.7,9.8\" fill=\"#8a949e\"/><polygon points=\"-71.7,40.2 8.0,86.2 8.0,89.9 -71.7,43.9\" fill=\"#a9b2bb\"/><polygon points=\"0.0,-39.8 79.7,6.2 8.0,86.2 -71.7,40.2\" fill=\"#c9d0d6\"/><polygon points=\"0.0,-36.5 75.7,7.2 8.0,82.8 -67.7,39.1\" fill=\"#1f3f73\"/><line x1=\"12.6\" y1=\"-29.2\" x2=\"-55.1\" y2=\"46.4\" stroke=\"#e9eef3\" stroke-width=\"1.4\"/><line x1=\"25.2\" y1=\"-21.9\" x2=\"-42.5\" y2=\"53.7\" stroke=\"#e9eef3\" stroke-width=\"1.4\"/><line x1=\"37.8\" y1=\"-14.6\" x2=\"-29.9\" y2=\"60.9\" stroke=\"#e9eef3\" stroke-width=\"1.4\"/><line x1=\"50.5\" y1=\"-7.3\" x2=\"-17.3\" y2=\"68.2\" stroke=\"#e9eef3\" stroke-width=\"1.4\"/><line x1=\"63.1\" y1=\"-0.0\" x2=\"-4.6\" y2=\"75.5\" stroke=\"#e9eef3\" stroke-width=\"1.4\"/><line x1=\"-6.8\" y1=\"-28.9\" x2=\"68.9\" y2=\"14.8\" stroke=\"#e9eef3\" stroke-width=\"1.4\"/><line x1=\"-13.5\" y1=\"-21.4\" x2=\"62.1\" y2=\"22.3\" stroke=\"#e9eef3\" stroke-width=\"1.4\"/><line x1=\"-20.3\" y1=\"-13.8\" x2=\"55.4\" y2=\"29.9\" stroke=\"#e9eef3\" stroke-width=\"1.4\"/><line x1=\"-27.1\" y1=\"-6.2\" x2=\"48.6\" y2=\"37.5\" stroke=\"#e9eef3\" stroke-width=\"1.4\"/><line x1=\"-33.9\" y1=\"1.3\" x2=\"41.8\" y2=\"45.0\" stroke=\"#e9eef3\" stroke-width=\"1.4\"/><line x1=\"-40.6\" y1=\"8.9\" x2=\"35.1\" y2=\"52.6\" stroke=\"#e9eef3\" stroke-width=\"1.4\"/><line x1=\"-47.4\" y1=\"16.4\" x2=\"28.3\" y2=\"60.1\" stroke=\"#e9eef3\" stroke-width=\"1.4\"/><line x1=\"-54.2\" y1=\"24.0\" x2=\"21.5\" y2=\"67.7\" stroke=\"#e9eef3\" stroke-width=\"1.4\"/><line x1=\"-61.0\" y1=\"31.5\" x2=\"14.7\" y2=\"75.2\" stroke=\"#e9eef3\" stroke-width=\"1.4\"/><polygon points=\"0.0,-36.5 34.1,-16.8 -23.7,-10.0\" fill=\"#ffffff\" opacity=\".14\"/><\/g><\/defs><polygon points=\"246.3,91.2 580.9,284.4 310.0,440.8 -24.6,247.6\" fill=\"#dfe5d4\"/><use href=\"#pm\" x=\"266.2\" y=\"93.5\"/><use href=\"#pm\" x=\"346.7\" y=\"140.0\"/><use href=\"#pm\" x=\"427.1\" y=\"186.4\"/><use href=\"#pm\" x=\"122.8\" y=\"176.3\"/><use href=\"#pm\" x=\"203.2\" y=\"222.8\"/><use href=\"#pm\" x=\"283.7\" y=\"269.2\"/><\/g><\/svg><\/div><p class=\"cap\"><span>어레이<\/span> · 모듈을 여러 장 세운 것<\/p><\/div>\n<\/div>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"[교과서 217쪽 · 교과서 그림을 바탕으로 다시 그림] 4분. 셀 → 모듈 → 어레이 순서로 클릭. \"옥상에서 본 파란 판은 셋 중 무엇일까?\"(모듈) 손가락 번호로. 셀 위 은색 선은 만든 전기를 모으는 길이라고만 짚는다.","quiz":false},{"id":"quiz-sort","title":"태양광일까, 태양열일까?","html":"<section id=\"quiz-sort\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"qbadge\">퀴즈 · 손가락 번호<\/p><h2 class=\"ttl\">태양광일까, 태양열일까?<\/h2><\/div>\n<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:18px\">\n<div class=\"oxrow\" style=\"padding:18px 26px\"><p class=\"qn\">1<\/p><p class=\"qt\" style=\"font-size:34px\">계산기 화면<\/p><p class=\"ans o fragment\">① 태양광<\/p><\/div>\n<div class=\"oxrow\" style=\"padding:18px 26px\"><p class=\"qn\">2<\/p><p class=\"qt\" style=\"font-size:34px\">지붕 위 물통 달린 온수기<\/p><p class=\"ans x fragment\">② 태양열<\/p><\/div>\n<div class=\"oxrow\" style=\"padding:18px 26px\"><p class=\"qn\">3<\/p><p class=\"qt\" style=\"font-size:34px\">공원 가로등 위 작은 판<\/p><p class=\"ans o fragment\">① 태양광<\/p><\/div>\n<div class=\"oxrow\" style=\"padding:18px 26px\"><p class=\"qn\">4<\/p><p class=\"qt\" style=\"font-size:34px\">햇빛을 모아 요리하는 오목한 판<\/p><p class=\"ans x fragment\">② 태양열<\/p><\/div>\n<div class=\"oxrow\" style=\"padding:18px 26px\"><p class=\"qn\">5<\/p><p class=\"qt\" style=\"font-size:34px\">학교 옥상의 파란 판<\/p><p class=\"ans o fragment\">① 태양광<\/p><\/div>\n<div class=\"oxrow\" style=\"padding:18px 26px\"><p class=\"qn\">6<\/p><p class=\"qt\" style=\"font-size:34px\">겨울철 비닐하우스 안 따뜻한 공기<\/p><p class=\"ans x fragment\">② 태양열<\/p><\/div>\n<\/div>\n<p class=\"lead\">① 태양광이면 손가락 하나, ② 태양열이면 손가락 둘<\/p>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"[교과서 밖 예] 3분. 하나씩 읽고 손가락을 든 뒤 클릭으로 정답. 6번 비닐하우스는 햇빛의 열로 공기가 데워지는 태양열 이용. 헷갈리면 \"전기가 나오나, 따뜻해지나?\"로 다시 묻는다.","quiz":true},{"id":"st-heat","title":"태양열 온수기는 이렇게 물을 데워요","html":"<section id=\"st-heat\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"eyebrow\">원리 ② · 태양열 이용<\/p><h2 class=\"ttl\">태양열 온수기는 이렇게 물을 데워요<\/h2><\/div>\n<div class=\"row\" style=\"align-items:stretch\">\n<div class=\"card step\"><p class=\"num\">1<\/p><h3 style=\"font-size:40px\">열 모으기<\/h3><p>검은 집열판이 햇빛의 열을 모아요.<\/p><\/div>\n<div class=\"card step fragment\"><p class=\"num\">2<\/p><h3 style=\"font-size:40px\">물 데우기<\/h3><p>집열판 안 관을 지나는 물이 뜨거워져요.<\/p><\/div>\n<div class=\"card step fragment\"><p class=\"num\">3<\/p><h3 style=\"font-size:40px\">저장하기<\/h3><p>데운 물을 단열된 물통에 모아 둬요.<\/p><\/div>\n<div class=\"card step fragment\"><p class=\"num\">4<\/p><h3 style=\"font-size:40px\">쓰기<\/h3><p>씻을 물과 난방에 써요.<\/p><\/div>\n<\/div>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"[교과서 218쪽] 3분. '집열판이 왜 검은색일까?'를 손 들어 말하게 한다(열을 잘 흡수). 교과서 태양열 그림을 함께 보여 준다.","quiz":false},{"id":"st-power","title":"열을 아주 뜨겁게 모으면 전기도 만들어요","html":"<section id=\"st-power\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"eyebrow\">원리 ③ · 태양열 발전<\/p><h2 class=\"ttl\">열을 아주 뜨겁게 모으면 전기도 만들어요<\/h2><\/div>\n<div class=\"row\" style=\"align-items:stretch\">\n<div class=\"card step\"><p class=\"num\">1<\/p><h3 style=\"font-size:40px\">햇빛 모으기<\/h3><p>수많은 거울이 햇빛을 한곳에 모아요.<\/p><\/div>\n<div class=\"card step fragment\"><p class=\"num\">2<\/p><h3 style=\"font-size:40px\">물 끓이기<\/h3><p>모인 열로 물을 끓여 증기를 만들어요.<\/p><\/div>\n<div class=\"card step fragment\"><p class=\"num\">3<\/p><h3 style=\"font-size:40px\">터빈 돌리기<\/h3><p>증기가 터빈을 돌려요.<\/p><\/div>\n<div class=\"card step fragment\"><p class=\"num\">4<\/p><h3 style=\"font-size:40px\">전기 만들기<\/h3><p>터빈에 연결된 발전기가 전기를 만들어요.<\/p><\/div>\n<\/div>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"[교과서 218~219쪽] 3분. 화력 발전과 '증기로 터빈을 돌린다'는 점이 같다고 연결한다. 차이는 연료를 태우지 않고 햇빛의 열을 쓴다는 것.","quiz":false},{"id":"quiz-ox2","title":"배운 것 확인 O/X","html":"<section id=\"quiz-ox2\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"qbadge\">퀴즈 · 팔로 O/X<\/p><h2 class=\"ttl\">배운 것 확인 O/X<\/h2><\/div>\n<div class=\"col\" style=\"gap:18px\">\n<div class=\"oxrow\"><p class=\"qn\">1<\/p><p class=\"qt\">태양광 발전은 햇빛의 열로 물을 끓여 전기를 만든다.<\/p><p class=\"ans x fragment\">X 아니에요<\/p><\/div>\n<div class=\"oxrow\"><p class=\"qn\">2<\/p><p class=\"qt\">태양 전지판 여러 장을 세운 것을 어레이라고 한다.<\/p><p class=\"ans o fragment\">O 맞아요<\/p><\/div>\n<div class=\"oxrow\"><p class=\"qn\">3<\/p><p class=\"qt\">태양열 온수기는 전기 없이도 물을 데울 수 있다.<\/p><p class=\"ans o fragment\">O 맞아요<\/p><\/div>\n<div class=\"oxrow\"><p class=\"qn\">4<\/p><p class=\"qt\">태양열 발전도 터빈과 발전기를 쓴다.<\/p><p class=\"ans o fragment\">O 맞아요<\/p><\/div>\n<\/div>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"[교과서 217~219쪽] 3분. 1번이 헷갈리면 05장 '광은 빛, 열은 열'로 돌아가 짚는다.","quiz":true},{"id":"compare","title":"태양광과 태양열, 한눈에 비교","html":"<section id=\"compare\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"eyebrow\">정리 · 비교<\/p><h2 class=\"ttl\">태양광과 태양열, 한눈에 비교<\/h2><\/div>\n<table class=\"tbl\">\n<tr><th style=\"width:22%\">구분<\/th><th style=\"width:39%\">태양광<\/th><th style=\"width:39%\">태양열<\/th><\/tr>\n<tr><td>쓰는 것<\/td><td>햇빛의 빛<\/td><td>햇빛의 열<\/td><\/tr>\n<tr><td>바꾸는 것<\/td><td>빛 → 전기<\/td><td>열 → 따뜻한 물·공기, 전기<\/td><\/tr>\n<tr><td>핵심 장치<\/td><td>태양 전지(셀·모듈), 인버터<\/td><td>집열판, 거울, 터빈<\/td><\/tr>\n<tr><td>생활 속 예<\/td><td>계산기, 옥상 태양광, 가로등<\/td><td>태양열 온수기, 태양열 조리기<\/td><\/tr>\n<\/table>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"[교과서 219쪽] 3분. 표를 한 줄씩 읽으며 \"어느 쪽일까?\"를 먼저 묻고 답을 확인한다.","quiz":false},{"id":"pros-cons","title":"좋은 점과 아쉬운 점","html":"<section id=\"pros-cons\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"eyebrow\">생각해 보기<\/p><h2 class=\"ttl\">좋은 점과 아쉬운 점<\/h2><\/div>\n<div class=\"row\">\n<div class=\"col\" style=\"flex:1\"><div class=\"card\" style=\"border-left:10px solid #2E6FA7\"><h3>좋은 점<\/h3><p>· 연료가 필요 없고 햇빛은 바닥나지 않아요.<\/p><p>· 전기를 만드는 동안 온실가스가 거의 나오지 않아요.<\/p><\/div><\/div>\n<div class=\"col fragment\" style=\"flex:1\"><div class=\"card\" style=\"border-left:10px solid #F08A3C\"><h3>아쉬운 점<\/h3><p>· 밤이나 흐린 날에는 만드는 양이 크게 줄어요.<\/p><p>· 많이 만들려면 넓은 자리가 필요해요.<\/p><\/div><\/div>\n<\/div>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"[교과서 219쪽] 3분. 좋은 점을 먼저 손 들어 말하게 하고, 클릭해 아쉬운 점을 연다. \"밤에는 어떻게 할까?\" → 배터리에 저장해 쓴다는 답이 나오면 칭찬.","quiz":false},{"id":"quiz-who","title":"어떤 방법을 추천할까요?","html":"<section id=\"quiz-who\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"qbadge\">퀴즈 · 누구에게 필요할까?<\/p><h2 class=\"ttl\">어떤 방법을 추천할까요?<\/h2><\/div>\n<div class=\"row\" style=\"align-items:stretch\"><div class=\"card\" style=\"flex:1\"><p class=\"tag\">상황 1<\/p><h3>섬마을 등대<\/h3><p>전선이 닿지 않는 바다 위, 밤마다 불을 켜야 해요.<\/p><p class=\"ans o fragment\" style=\"align-self:flex-start;margin-top:8px\">태양광 + 배터리<\/p><\/div><div class=\"card\" style=\"flex:1\"><p class=\"tag\">상황 2<\/p><h3>학교 기숙사 샤워실<\/h3><p>매일 아침 따뜻한 물이 많이 필요해요.<\/p><p class=\"ans o fragment\" style=\"align-self:flex-start;margin-top:8px\">태양열 온수기<\/p><\/div><div class=\"card\" style=\"flex:1\"><p class=\"tag\">상황 3<\/p><h3>주차장 지붕<\/h3><p>넓은 빈 지붕에서 전기를 만들고 싶어요.<\/p><p class=\"ans o fragment\" style=\"align-self:flex-start;margin-top:8px\">태양광 모듈<\/p><\/div><\/div>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"[교과서 밖 예] 3분. 상황을 읽고 \"태양광이면 손가락 하나, 태양열이면 둘\". 이유를 한 명씩 말하게 한 뒤 클릭으로 추천을 연다. 1번은 낮에 만든 전기를 밤에 써야 해서 배터리가 함께 필요.","quiz":true},{"id":"apply","title":"우리 학교 옥상에 하나만 놓는다면?","html":"<section id=\"apply\" class=\"dark\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"qbadge\">생각 나누기 · 손 들기<\/p><h2 class=\"ttl\" style=\"color:#F5F3EE\">우리 학교 옥상에 하나만 놓는다면?<\/h2><\/div>\n<div class=\"row\">\n<div class=\"card\" style=\"flex:1;background:#24384C;border-color:#36506A\"><h3 style=\"color:#F5F3EE\">① 태양광 모듈<\/h3><p style=\"color:#C9D4DE\">교실 전기를 보태요.<\/p><\/div>\n<div class=\"card\" style=\"flex:1;background:#24384C;border-color:#36506A\"><h3 style=\"color:#F5F3EE\">② 태양열 온수기<\/h3><p style=\"color:#C9D4DE\">급식실 물을 데워요.<\/p><\/div>\n<\/div>\n<p class=\"lead\">①이라고 생각하는 사람 → ②라고 생각하는 사람 → 잘 모르겠는 사람 순서로 손 들기<\/p>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"2분. 손 들기 순서대로 진행하고 양쪽에서 한 명씩 이유를 듣는다. 마지막에 \"생각이 바뀐 사람?\"으로 끝낸다. 정답은 없다.","quiz":false},{"id":"summary","title":"세 줄로 정리해요","html":"<section id=\"summary\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"eyebrow\">정리<\/p><h2 class=\"ttl\">세 줄로 정리해요<\/h2><\/div>\n<div class=\"col\" style=\"gap:22px\">\n<div class=\"oxrow\"><p class=\"qn\">1<\/p><p class=\"qt\">태양광은 햇빛의 ( 빛 )으로 ( 전기 )를 만든다.<\/p><\/div>\n<div class=\"oxrow fragment\"><p class=\"qn\">2<\/p><p class=\"qt\">태양열은 햇빛의 ( 열 )을 모아 물을 데우거나 전기를 만든다.<\/p><\/div>\n<div class=\"oxrow fragment\"><p class=\"qn\">3<\/p><p class=\"qt\">태양 전지는 ( 셀 ) → ( 모듈 ) → ( 어레이 )로 커진다.<\/p><\/div>\n<\/div>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"2분. 괄호를 가리고 함께 외치게 한 뒤 한 줄씩 클릭. 괄호 안 글자는 다 함께 외치기.","quiz":false},{"id":"exit","title":"집에 가는 길에 하나만 찾아보세요","html":"<section id=\"exit\" data-transition=\"fade\">\n<div class=\"head\"><p class=\"eyebrow\">출구 질문<\/p><h2 class=\"ttl\">집에 가는 길에 하나만 찾아보세요<\/h2><\/div>\n<div class=\"card\" style=\"gap:18px\"><h3>햇빛을 쓰는 장치를 하나 찾고, 태양광인지 태양열인지 말해 보기<\/h3><\/div>\n<div class=\"card\" style=\"background:#EDEAE2;border-color:#E4DED3\"><p class=\"tag\">다음 시간<\/p><h3>바람과 물로 만드는 전기<\/h3><p>풍력 · 수력 · 지열 · 해양 에너지<\/p><\/div>\n<p class=\"foot\">태양광과 태양열 · 1차시 · 교과서 216~219쪽<\/p>\n\n<\/section>","embeds":[],"notes":"1분. 출구 질문을 읽고 끝낸다. 다음 시간 예고.","quiz":false}]}],"images":{}};
+
+(function() {
+  const lessons = DATA.lessons;
+  const images = DATA.images || {};
+  const STORAGE_KEY = DATA.storageKey || 'lesson_slides_bundle';
+
+  const stage = document.getElementById('stage');
+  const vpWrap = document.getElementById('viewport-wrap');
+  const progressFill = document.getElementById('progress-fill');
+  const statusText = document.getElementById('status-text');
+  const stepDots = document.getElementById('step-dots');
+  const tocOverlay = document.getElementById('toc-overlay');
+  const tocGrid = document.getElementById('toc-grid');
+  const resumeBtn = document.getElementById('resume-btn');
+  const notesTitle = document.getElementById('notes-slide-title');
+  const notesBody = document.getElementById('notes-body');
+  const btnNotes = document.getElementById('btn-notes');
+
+  let lIdx = 0;       // lesson index (0..lessons.length-1)
+  let sIdx = 0;       // slide index within lesson
+  let stepPos = 0;    // 0 .. stepNums.length
+  let stepNums = [];  // sorted unique step numbers on current slide
+  let buildMap = new Map();
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function replaceImagePlaceholders(rawHtml) {
+    return rawHtml.replace(/\{\{I:([a-zA-Z0-9_]+)\}\}/g, function(_, key) {
+      return images[key] || '';
+    });
+  }
+
+  function fitStage() {
+    const notesW = document.body.classList.contains('notes-open') ? 448 : 0;
+    const availW = Math.max(320, window.innerWidth - notesW - 28);
+    const availH = Math.max(220, window.innerHeight - 92);
+    const scale = Math.min(availW / 1920, availH / 1080);
+    const w = Math.round(1920 * scale);
+    const h = Math.round(1080 * scale);
+    vpWrap.style.width = w + 'px';
+    vpWrap.style.height = h + 'px';
+    stage.style.transform = 'scale(' + scale + ')';
+  }
+
+  function mountEmbeds(slideObj) {
+    const embeds = slideObj.embeds || [];
+    const holders = stage.querySelectorAll('section > div.emb[data-e]');
+    holders.forEach(function(el) {
+      const idx = parseInt(el.getAttribute('data-e'), 10);
+      const markup = embeds[idx];
+      if (!markup) return;
+      if (el.attachShadow) {
+        const root = el.shadowRoot || el.attachShadow({ mode: 'open' });
+        root.innerHTML = markup;
+      } else {
+        const ifr = document.createElement('iframe');
+        ifr.setAttribute('sandbox', 'allow-same-origin');
+        ifr.style.cssText = 'width:100%;height:100%;border:0;pointer-events:none';
+        ifr.srcdoc = '<!doctype html><html><body style="margin:0;overflow:hidden">' + markup + '</body></html>';
+        el.innerHTML = '';
+        el.appendChild(ifr);
+      }
+    });
+  }
+
+  function collectBuildSteps() {
+    buildMap = new Map();
+    const sec = stage.querySelector('section');
+    if (!sec) { stepNums = []; return; }
+    Array.prototype.forEach.call(sec.children, function(child) {
+      const attr = child.getAttribute('data-build-in');
+      if (!attr) return;
+      const parts = attr.trim().split(/\s+/);
+      const num = parseInt(parts[parts.length - 1], 10);
+      if (isNaN(num)) return;
+      if (!buildMap.has(num)) buildMap.set(num, []);
+      buildMap.get(num).push(child);
+    });
+    // format v5 덱: class="fragment" (data-fragment-index 먼저, 낮은 번호부터, 그다음 문서 순서)
+    const frags = Array.prototype.slice.call(sec.querySelectorAll('.fragment'));
+    if (frags.length) {
+      const withIdx = frags.filter(function(f) { return f.hasAttribute('data-fragment-index'); });
+      const noIdx = frags.filter(function(f) { return !f.hasAttribute('data-fragment-index'); });
+      let next = 1000;
+      withIdx.sort(function(a, b) { return parseInt(a.getAttribute('data-fragment-index'), 10) - parseInt(b.getAttribute('data-fragment-index'), 10); })
+        .forEach(function(f) { const n = parseInt(f.getAttribute('data-fragment-index'), 10); if (!buildMap.has(n)) buildMap.set(n, []); buildMap.get(n).push(f); f.__frag = true; });
+      noIdx.forEach(function(f) { const n = next++; buildMap.set(n, [f]); f.__frag = true; });
+    }
+    stepNums = Array.from(buildMap.keys()).sort(function(a, b) { return a - b; });
+  }
+
+  function applyStepVisibility(instant) {
+    stepNums.forEach(function(num, idx) {
+      const els = buildMap.get(num) || [];
+      const visible = idx < stepPos;
+      els.forEach(function(el) {
+        if (el.__frag) {
+          if (instant) { const pt = el.style.transition; el.style.transition = 'none'; el.classList.toggle('visible', visible); void el.offsetWidth; el.style.transition = pt; }
+          else el.classList.toggle('visible', visible);
+          el.classList.toggle('current-fragment', visible && idx === stepPos - 1);
+          return;
+        }
+        if (instant) {
+          const prevTrans = el.style.transition;
+          el.style.transition = 'none';
+          el.classList.toggle('b-hidden', !visible);
+          el.classList.toggle('b-shown', visible);
+          void el.offsetWidth;
+          el.style.transition = prevTrans;
+        } else {
+          el.classList.toggle('b-hidden', !visible);
+          el.classList.toggle('b-shown', visible);
+        }
+      });
+    });
+    // Highlight active step card on principle slides
+    const stepCards = stage.querySelectorAll('section > div[data-step-card]');
+    stepCards.forEach(function(card) {
+      const cIdx = parseInt(card.getAttribute('data-step-card'), 10);
+      card.classList.toggle('step-current', cIdx === stepPos);
+      card.classList.toggle('step-past', cIdx < stepPos);
+    });
+    updateHud();
+  }
+
+  function updateHud() {
+    const les = lessons[lIdx];
+    const sl = les.slides[sIdx];
+    const pct = ((sIdx + 1) / les.slides.length) * 100;
+    if (progressFill) progressFill.style.width = pct.toFixed(1) + '%';
+    statusText.textContent = les.lesson_no + '차시 · ' + pad2(sIdx + 1) + ' / ' + pad2(les.slides.length);
+    stepDots.innerHTML = '';
+    stepNums.forEach(function(_, i) {
+      const d = document.createElement('span');
+      d.className = 'sdot' + (i < stepPos ? ' done' : '');
+      stepDots.appendChild(d);
+    });
+    notesTitle.textContent = les.lesson_no + '차시 ' + pad2(sIdx + 1) + '장 · ' + sl.title;
+    notesBody.textContent = sl.notes || '';
+
+    const hash = '#' + les.lesson_no + '-' + pad2(sIdx + 1);
+    try { history.replaceState(null, '', hash); } catch (e) {}
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ lIdx: lIdx, sIdx: sIdx }));
+    } catch (e) {}
+
+    // Highlight current item in TOC
+    const items = tocGrid.querySelectorAll('.slide-item');
+    items.forEach(function(btn) {
+      const match = parseInt(btn.dataset.l, 10) === lIdx && parseInt(btn.dataset.s, 10) === sIdx;
+      btn.classList.toggle('current', match);
+    });
+  }
+
+  function renderSlide(newL, newS, revealAll, withFade) {
+    lIdx = Math.max(0, Math.min(lessons.length - 1, newL));
+    const les = lessons[lIdx];
+    sIdx = Math.max(0, Math.min(les.slides.length - 1, newS));
+    const sl = les.slides[sIdx];
+
+    if (withFade) {
+      stage.classList.add('fading');
+      setTimeout(function() { stage.classList.remove('fading'); }, 60);
+    }
+    stage.classList.toggle('v5', !!les.v5);
+    stage.setAttribute('data-l', String(lIdx));
+    stage.style.counterReset = 'page ' + sIdx;  // 쪽 번호(counter)가 실제 장 번호가 되게
+    stage.innerHTML = replaceImagePlaceholders(sl.html);
+
+    // Stop click propagation on external video links so clicking video never advances slide
+    stage.querySelectorAll('a[href]').forEach(function(a) {
+      a.addEventListener('click', function(ev) { ev.stopPropagation(); });
+    });
+
+    mountEmbeds(sl);
+    collectBuildSteps();
+    stepPos = revealAll ? stepNums.length : 0;
+    applyStepVisibility(true);
+    fitStage();
+  }
+
+  function next() {
+    if (tocOverlay.classList.contains('open')) return;
+    if (stepPos < stepNums.length) {
+      stepPos += 1;
+      applyStepVisibility(false);
+      return;
+    }
+    const les = lessons[lIdx];
+    if (sIdx + 1 < les.slides.length) {
+      renderSlide(lIdx, sIdx + 1, false, true);
+    } else if (lIdx + 1 < lessons.length) {
+      renderSlide(lIdx + 1, 0, false, true);
+    }
+  }
+
+  function prev() {
+    if (tocOverlay.classList.contains('open')) return;
+    if (stepPos > 0) {
+      stepPos -= 1;
+      applyStepVisibility(false);
+      return;
+    }
+    if (sIdx > 0) {
+      renderSlide(lIdx, sIdx - 1, true, true);
+    } else if (lIdx > 0) {
+      const prevLes = lessons[lIdx - 1];
+      renderSlide(lIdx - 1, prevLes.slides.length - 1, true, true);
+    }
+  }
+
+  function toggleToc(forceState) {
+    const open = typeof forceState === 'boolean' ? forceState : !tocOverlay.classList.contains('open');
+    tocOverlay.classList.toggle('open', open);
+    if (open) updateResumeBanner();
+  }
+
+  function toggleNotes(forceState) {
+    const open = typeof forceState === 'boolean' ? forceState : !document.body.classList.contains('notes-open');
+    document.body.classList.toggle('notes-open', open);
+    btnNotes.classList.toggle('active-toggle', open);
+    fitStage();
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen && document.exitFullscreen();
+    }
+  }
+
+  function updateResumeBanner() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) { resumeBtn.style.display = 'none'; return; }
+      const saved = JSON.parse(raw);
+      if (lessons[saved.lIdx] && lessons[saved.lIdx].slides[saved.sIdx]) {
+        const les = lessons[saved.lIdx];
+        resumeBtn.style.display = 'inline-flex';
+        resumeBtn.style.alignItems = 'center';
+        resumeBtn.textContent = '이어서 보기 (' + les.lesson_no + '차시 · ' + pad2(saved.sIdx + 1) + '장)';
+        resumeBtn.onclick = function() {
+          renderSlide(saved.lIdx, saved.sIdx, false, false);
+          toggleToc(false);
+        };
+      }
+    } catch (e) {
+      resumeBtn.style.display = 'none';
+    }
+  }
+
+  function buildToc() {
+    tocGrid.innerHTML = '';
+    lessons.forEach(function(les, li) {
+      const quizCount = les.slides.filter(function(s) { return s.quiz; }).length;
+      const col = document.createElement('div');
+      col.className = 'lesson-col';
+      col.innerHTML =
+        '<span class="lesson-badge">' + les.lesson_no + '차시' + (les.pages ? ' · ' + les.pages : '') + '</span>' +
+        '<h2>' + les.title + '</h2>' +
+        '<p class="lesson-meta">총 ' + les.slides.length + '장 · 참여 퀴즈 ' + quizCount + '개 · 45분 수업</p>' +
+        '<button type="button" class="start-lesson-btn">' + les.lesson_no + '차시 처음부터 시작 ▶</button>' +
+        '<div class="slide-list"></div>';
+      col.querySelector('.start-lesson-btn').addEventListener('click', function() {
+        renderSlide(li, 0, false, false);
+        toggleToc(false);
+      });
+      const listEl = col.querySelector('.slide-list');
+      les.slides.forEach(function(sl, si) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'slide-item';
+        btn.dataset.l = li;
+        btn.dataset.s = si;
+        const cleanTitle = sl.title.replace(/^\[퀴즈\]\s*/, '');
+        btn.innerHTML =
+          '<span class="s-num">' + pad2(si + 1) + '</span>' +
+          '<span class="s-ttl">' + cleanTitle + '</span>' +
+          (sl.quiz ? '<span class="q-tag">퀴즈</span>' : '');
+        btn.addEventListener('click', function() {
+          renderSlide(li, si, false, false);
+          toggleToc(false);
+        });
+        listEl.appendChild(btn);
+      });
+      tocGrid.appendChild(col);
+    });
+  }
+
+  function parseHash() {
+    const m = (location.hash || '').match(/^#(\d+)-(\d+)$/);
+    if (!m) return null;
+    const lNo = parseInt(m[1], 10);
+    const sNo = parseInt(m[2], 10);
+    const foundL = lessons.findIndex(function(x) { return x.lesson_no === lNo; });
+    if (foundL < 0) return null;
+    const foundS = Math.max(0, Math.min(lessons[foundL].slides.length - 1, sNo - 1));
+    return { lIdx: foundL, sIdx: foundS };
+  }
+
+  // Stage click & touch swipe
+  let touchX = null;
+  vpWrap.addEventListener('click', function(ev) {
+    if (ev.target.closest('a[href]')) return;
+    const rect = vpWrap.getBoundingClientRect();
+    const relX = (ev.clientX - rect.left) / rect.width;
+    if (relX <= 0.15) prev(); else next();
+  });
+  vpWrap.addEventListener('touchstart', function(ev) {
+    if (ev.touches.length === 1) touchX = ev.touches[0].clientX;
+  }, { passive: true });
+  vpWrap.addEventListener('touchend', function(ev) {
+    if (touchX === null || !ev.changedTouches.length) return;
+    const dx = ev.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 45) {
+      if (dx < 0) next(); else prev();
+    }
+  }, { passive: true });
+
+  // Control buttons
+  document.getElementById('btn-next').addEventListener('click', next);
+  document.getElementById('btn-prev').addEventListener('click', prev);
+  document.getElementById('btn-toc').addEventListener('click', function() { toggleToc(); });
+  document.getElementById('btn-notes').addEventListener('click', function() { toggleNotes(); });
+  document.getElementById('notes-close').addEventListener('click', function() { toggleNotes(false); });
+  document.getElementById('btn-fs').addEventListener('click', toggleFullscreen);
+  document.getElementById('toc-close-btn').addEventListener('click', function() { toggleToc(false); });
+
+  // Keyboard & Presenter remote shortcuts
+  window.addEventListener('keydown', function(ev) {
+    if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+    const k = ev.key;
+    if (k === 'Escape') {
+      if (tocOverlay.classList.contains('open')) { toggleToc(false); ev.preventDefault(); }
+      else if (document.body.classList.contains('notes-open')) { toggleNotes(false); ev.preventDefault(); }
+      return;
+    }
+    if (k === 'm' || k === 'M') { toggleToc(); ev.preventDefault(); return; }
+    if (k === 'n' || k === 'N') { toggleNotes(); ev.preventDefault(); return; }
+    if (k === 'f' || k === 'F') { toggleFullscreen(); ev.preventDefault(); return; }
+    if (/^[1-9]$/.test(k)) {
+      const target = parseInt(k, 10) - 1;
+      if (lessons[target]) { toggleToc(false); renderSlide(target, 0, false, true); ev.preventDefault(); }
+      return;
+    }
+    if (tocOverlay.classList.contains('open')) return;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') {
+      next(); ev.preventDefault();
+    } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') {
+      prev(); ev.preventDefault();
+    } else if (k === 'Home') {
+      renderSlide(lIdx, 0, false, true); ev.preventDefault();
+    } else if (k === 'End') {
+      renderSlide(lIdx, lessons[lIdx].slides.length - 1, true, true); ev.preventDefault();
+    }
+  });
+
+  window.addEventListener('resize', fitStage);
+
+  // Expose tiny helper for automated visual verification
+  window.__SLIDE_API__ = {
+    go: function(li, si, revealAll) { toggleToc(false); renderSlide(li, si, !!revealAll, false); },
+    next: next,
+    prev: prev,
+    openToc: function(v) { toggleToc(v); },
+    openNotes: function(v) { toggleNotes(v); },
+    state: function() { return { lIdx: lIdx, sIdx: sIdx, stepPos: stepPos, totalSteps: stepNums.length }; }
+  };
+
+  buildToc();
+  const initialFromHash = parseHash();
+  if (initialFromHash) {
+    renderSlide(initialFromHash.lIdx, initialFromHash.sIdx, false, false);
+    toggleToc(false);
+  } else {
+    renderSlide(0, 0, false, false);
+    if (lessons.length > 1) toggleToc(true);
+  }
+})();
+</script>
+</body>
+</html>

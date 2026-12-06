@@ -1,0 +1,23 @@
+{
+  "title": "태양광과 태양열 (1차시 수업 슬라이드)",
+  "sub": "중학교 기술·가정 ① · Ⅵ. 에너지와 수송",
+  "heading": "친환경 에너지 자원 · 태양광과 태양열",
+  "storageKey": "lesson_slides_solar_example",
+  "output": "태양광과태양열_1차시_수업슬라이드.html",
+  "lessons": [
+    {
+      "lesson_no": 1,
+      "title": "태양광과 태양열",
+      "pages": "교과서 216~219쪽",
+      "deck": "solar-1"
+    }
+  ],
+  "forbidden": [
+    "모둠 활동",
+    "모둠별로",
+    "짝 활동",
+    "1점",
+    "배점",
+    "점수판"
+  ]
+}

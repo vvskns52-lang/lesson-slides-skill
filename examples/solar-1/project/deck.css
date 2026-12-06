@@ -8,7 +8,7 @@ section.dark { background: #1C2B3A; color: #F5F3EE; }
 .ttl { font-family: 'Black Han Sans', 'Noto Sans KR', sans-serif; font-size: 64px; font-weight: 400; line-height: 1.2; }
 .lead { font-size: 32px; line-height: 1.5; color: #4A5563; }
 .dark .lead { color: #C9D4DE; }
-.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: #6B7076; }
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1000px; font-size: 24px; color: #6B7076; }
 .dark .foot { color: #9FB0C2; }
 .foot::after { content: ' · ' counter(page); }
 .row { display: flex; gap: 32px; }
@@ -44,3 +44,6 @@ p.num, .card .num { width: 72px; height: 72px; border-radius: 36px; background: 
 .cap { font-size: 32px; font-weight: 700; text-align: center; }
 .cap span { color: #B04E15; }
 .arrow { font-size: 48px; color: #9A9A96; align-self: center; }
+/* 영상 링크 버튼 (오른쪽 아래) */
+.vid { position: absolute; right: 128px; bottom: 52px; width: auto; max-width: 760px; font-size: 26px; font-weight: 700; background: #1C2B3A; color: #F5F3EE; padding: 10px 26px; border-radius: 999px; }
+.vid a { color: #F5F3EE; }

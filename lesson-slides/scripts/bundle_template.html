@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__DOC_TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  /* 인터넷이 없으면 컴퓨터에 깔린 글꼴(맑은 고딕 등)로 대신 보여 줍니다 */
+  @font-face {
+    font-family: 'BHS Local';
+    src: local('Black Han Sans'), local('Malgun Gothic Bold'), local('맑은 고딕 Bold'), local('Malgun Gothic');
+    font-weight: 400 900;
+  }
+  @font-face {
+    font-family: 'NSK Local';
+    src: local('Noto Sans KR'), local('Noto Sans CJK KR'), local('Malgun Gothic'), local('맑은 고딕');
+    font-weight: 100 900;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #111B24; color: #FBFAF7;
+    font-family: 'Noto Sans KR', 'NSK Local', 'Malgun Gothic', sans-serif;
+    user-select: none;
+  }
+
+  #app {
+    width: 100vw; height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px; padding: 10px 14px;
+    transition: padding-right 0.25s ease;
+  }
+  body.notes-open #app { padding-right: 454px; }
+
+  #viewport-wrap {
+    position: relative;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(251, 250, 247, 0.12);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #1C2B3A;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  #progress-track {
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 5px;
+    background: rgba(28, 43, 58, 0.18);
+    z-index: 15;
+    pointer-events: none;
+  }
+  #progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #F08A3C, #FFB36B);
+    transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 1920x1080 fixed stage */
+  #stage {
+    position: absolute;
+    top: 0; left: 0;
+    width: 1920px; height: 1080px;
+    transform-origin: top left;
+    transition: opacity 0.26s ease;
+  }
+  #stage.fading { opacity: 0.14; }
+
+  /* Strictly scoped slide base styles + elevated card polish */
+  #stage * { box-sizing: border-box; margin: 0; }
+  #stage section {
+    width: 1920px; height: 1080px;
+    position: relative; overflow: hidden;
+    word-break: keep-all;
+    color: #1C2B3A; background: #F5F3EE;
+    font-family: 'Noto Sans KR', 'NSK Local', 'Malgun Gothic', sans-serif;
+  }
+  #stage section > div[style*="background:#FBFAF7"],
+  #stage section > div[style*="background:#FFFFFF"] {
+    box-shadow: 0 14px 30px -14px rgba(28, 43, 58, 0.18), 0 2px 6px rgba(28, 43, 58, 0.05);
+    border: 1.5px solid rgba(28, 43, 58, 0.09);
+  }
+  #stage section > div[data-step-card] {
+    transition: opacity 0.34s ease, translate 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background-color 0.28s ease;
+  }
+  #stage section > div[data-step-card].step-current {
+    background: #FFFFFF !important;
+    box-shadow: 0 0 0 4px #F08A3C, 0 18px 36px -12px rgba(240, 138, 60, 0.36) !important;
+  }
+  #stage section > div[data-step-card].step-past {
+    opacity: 0.78;
+  }
+  /* 슬라이드 기본 글자 크기 (덱의 CSS가 있으면 그쪽이 이김) */
+  :where(#stage) h1 { font-size: 96px; font-weight: 600; line-height: 1.1; }
+  :where(#stage) h2 { font-size: 64px; font-weight: 600; line-height: 1.15; }
+  :where(#stage) h3 { font-size: 44px; font-weight: 600; line-height: 1.2; }
+  :where(#stage) p  { font-size: 32px; font-weight: 400; line-height: 1.4; }
+  /* 표: Slides가 그려 주는 가는 줄을 비슷하게 */
+  :where(#stage) table { border-collapse: collapse; width: 100%; }
+  :where(#stage) th, :where(#stage) td { padding: 0.35em 0.6em; text-align: left; border-bottom: 1px solid rgba(28, 43, 58, 0.16); }
+  :where(#stage) th { border-bottom: 2px solid rgba(28, 43, 58, 0.35); }
+  /* 예전 방식(인라인) 덱만: div 기본이 세로 flex */
+  #stage:not(.v5) div { display: flex; flex-direction: column; }
+  #stage div.emb { display: block; pointer-events: none; }
+
+  /* Build animations using individual CSS translate/scale properties (never overwrites inline transform!) */
+  #stage section > [data-build-in] {
+    transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                translate 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                scale 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #stage section > [data-build-in].b-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  #stage section > [data-build-in^="rise"].b-hidden  { translate: 0 28px; }
+  #stage section > [data-build-in^="drop"].b-hidden  { translate: 0 -28px; }
+  #stage section > [data-build-in^="left"].b-hidden  { translate: -34px 0; }
+  #stage section > [data-build-in^="right"].b-hidden { translate: 34px 0; }
+  #stage section > [data-build-in^="scale"].b-hidden { scale: 0.88; }
+  #stage section > [data-build-in^="pop"].b-hidden   { scale: 0.84; translate: 0 10px; }
+  #stage section > [data-build-in].b-shown {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  /* Control bar centered right below the slide */
+  #controls {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px;
+    background: #1C2B3A;
+    border: 1px solid rgba(251, 250, 247, 0.14);
+    border-radius: 16px;
+    padding: 6px 14px;
+    min-height: 62px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    z-index: 20;
+  }
+  .ctrl-btn {
+    height: 58px;
+    padding: 0 20px;
+    border: 1px solid rgba(251, 250, 247, 0.18);
+    border-radius: 12px;
+    background: #263A4E;
+    color: #FBFAF7;
+    font-family: inherit;
+    font-size: 20px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .ctrl-btn:hover { background: #314B63; }
+  .ctrl-btn:active { transform: scale(0.97); }
+  .ctrl-btn.primary {
+    background: #F08A3C; color: #1C2B3A;
+    border-color: #F08A3C; padding: 0 26px; font-weight: 900;
+  }
+  .ctrl-btn.primary:hover { background: #F59B56; }
+  .ctrl-btn.active-toggle { border-color: #F08A3C; color: #F08A3C; }
+  .ctrl-btn svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2.2; fill: none; flex-shrink: 0; }
+
+  #status-pill {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 190px; padding: 0 14px;
+  }
+  #status-text { font-size: 19px; font-weight: 800; color: #FBFAF7; letter-spacing: 0.02em; }
+  #step-dots { display: flex; gap: 6px; margin-top: 5px; min-height: 10px; align-items: center; }
+  .sdot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: rgba(251, 250, 247, 0.25);
+    transition: background 0.2s, transform 0.2s;
+  }
+  .sdot.done { background: #F08A3C; transform: scale(1.15); }
+
+  @media (max-width: 960px) {
+    .ctrl-btn .btn-lbl { display: none; }
+    .ctrl-btn { padding: 0 14px; }
+    #status-pill { min-width: 135px; }
+  }
+
+  /* Speaker Notes Right Drawer (closed by default so students never see it!) */
+  #notes-drawer {
+    position: fixed; top: 0; right: 0; width: 440px; height: 100vh;
+    background: #182532; border-left: 2px solid #2E455B;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    z-index: 50;
+    display: flex; flex-direction: column;
+    user-select: text;
+  }
+  body.notes-open #notes-drawer { transform: translateX(0); }
+  #notes-header {
+    padding: 18px 22px; background: #1C2B3A;
+    border-bottom: 1px solid rgba(251, 250, 247, 0.12);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  #notes-header h3 { font-size: 20px; font-weight: 800; color: #F08A3C; }
+  #notes-close {
+    background: transparent; border: 1px solid rgba(251,250,247,0.25);
+    color: #FBFAF7; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 700;
+  }
+  #notes-slide-title {
+    padding: 14px 22px; background: #213244;
+    font-size: 17px; font-weight: 700; color: #FBFAF7;
+    border-bottom: 1px solid rgba(251,250,247,0.08);
+  }
+  #notes-body {
+    flex: 1; overflow-y: auto; padding: 20px 22px;
+    font-size: 17px; line-height: 1.68; color: #E5ECF2;
+    white-space: pre-wrap;
+  }
+  #notes-shortcuts {
+    padding: 12px 22px; background: #141F2A;
+    font-size: 13px; color: #9FB0C2; line-height: 1.5;
+    border-top: 1px solid rgba(251,250,247,0.08);
+  }
+
+  /* TOC Overlay (shown initially for multi-lesson bundle) */
+  #toc-overlay {
+    position: fixed; inset: 0;
+    background: #14202B;
+    z-index: 80;
+    display: none; flex-direction: column;
+    padding: 28px 38px;
+    overflow-y: auto;
+  }
+  #toc-overlay.open { display: flex; }
+  #toc-top {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+    max-width: 1520px; width: 100%; margin: 0 auto 22px;
+  }
+  #toc-brand span { font-size: 15px; font-weight: 800; color: #F08A3C; letter-spacing: 0.04em; }
+  #toc-brand h1 {
+    font-family: 'Black Han Sans', 'BHS Local', 'Malgun Gothic', sans-serif;
+    font-size: 38px; font-weight: 400; color: #FBFAF7; margin-top: 4px;
+  }
+  #toc-actions { display: flex; gap: 12px; align-items: center; }
+  #resume-btn {
+    display: none; height: 52px; padding: 0 24px;
+    background: #F08A3C; color: #1C2B3A; border: none; border-radius: 12px;
+    font-size: 18px; font-weight: 900; cursor: pointer;
+  }
+  #toc-close-btn {
+    height: 52px; padding: 0 20px;
+    background: #263A4E; color: #FBFAF7; border: 1px solid rgba(251,250,247,0.2);
+    border-radius: 12px; font-size: 17px; font-weight: 700; cursor: pointer;
+  }
+  #toc-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px;
+    max-width: 1520px; width: 100%; margin: 0 auto; flex: 1; min-height: 0;
+  }
+  @media (max-width: 1080px) { #toc-grid { grid-template-columns: 1fr; } }
+  .lesson-col {
+    background: #1C2B3A; border: 1px solid rgba(251,250,247,0.14);
+    border-radius: 20px; padding: 22px;
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .lesson-badge {
+    display: inline-block; align-self: flex-start;
+    background: rgba(240,138,60,0.18); color: #F08A3C;
+    font-size: 15px; font-weight: 800; padding: 5px 14px; border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .lesson-col h2 { font-size: 26px; font-weight: 800; color: #FBFAF7; margin-bottom: 6px; }
+  .lesson-meta { font-size: 15px; color: #9FB0C2; margin-bottom: 16px; }
+  .start-lesson-btn {
+    height: 48px; width: 100%; border: none; border-radius: 12px;
+    background: #2E6FA7; color: #FBFAF7; font-size: 17px; font-weight: 800;
+    cursor: pointer; margin-bottom: 16px; transition: background 0.15s;
+  }
+  .start-lesson-btn:hover { background: #3981BF; }
+  .slide-list {
+    flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+    padding-right: 4px;
+  }
+  .slide-item {
+    background: #243648; border: 1px solid transparent; border-radius: 10px;
+    padding: 10px 12px; color: #E5ECF2; font-size: 15px; font-weight: 600;
+    display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: left;
+  }
+  .slide-item:hover { background: #2D445B; border-color: rgba(240,138,60,0.5); }
+  .slide-item.current { border-color: #F08A3C; background: #2D445B; }
+  .s-num { font-weight: 800; color: #9FB0C2; min-width: 26px; }
+  .s-ttl { flex: 1; }
+  .q-tag {
+    background: #F08A3C; color: #1C2B3A; font-size: 12px; font-weight: 900;
+    padding: 2px 8px; border-radius: 10px; flex-shrink: 0;
+  }
+</style>
+__EXTRA_HEAD__
+</head>
+<body>
+
+<div id="app">
+  <div id="viewport-wrap" title="클릭: 다음 단계 / 왼쪽 끝 클릭: 이전">
+    <div id="progress-track"><div id="progress-fill"></div></div>
+    <div id="stage"></div>
+  </div>
+
+  <nav id="controls" aria-label="슬라이드 조작 줄">
+    <button class="ctrl-btn" id="btn-toc" type="button" title="목차 열기 (M)">
+      <svg viewBox="-3 -3 30 30"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span class="btn-lbl">목차</span>
+    </button>
+    <button class="ctrl-btn" id="btn-prev" type="button" title="이전 단계/장 (←)">
+      <svg viewBox="-3 -3 30 30"><polyline points="15 18 9 12 15 6"/></svg>
+      <span class="btn-lbl">이전</span>
+    </button>
+    <div id="status-pill">
+      <div id="status-text">1차시 · 01 / 18</div>
+      <div id="step-dots"></div>
+    </div>
+    <button class="ctrl-btn primary" id="btn-next" type="button" title="다음 단계/장 (→ / Space)">
+      <span class="btn-lbl">다음</span>
+      <svg viewBox="-3 -3 30 30"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <button class="ctrl-btn" id="btn-notes" type="button" title="발표자 노트 (N)">
+      <svg viewBox="-3 -3 30 30"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+      <span class="btn-lbl">노트</span>
+    </button>
+    <button class="ctrl-btn" id="btn-fs" type="button" title="전체 화면 (F)">
+      <svg viewBox="-3 -3 30 30"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      <span class="btn-lbl">전체 화면</span>
+    </button>
+  </nav>
+</div>
+
+<aside id="notes-drawer" aria-label="발표자 노트">
+  <div id="notes-header">
+    <h3>발표자 노트 (선생님용)</h3>
+    <button id="notes-close" type="button">닫기 (N)</button>
+  </div>
+  <div id="notes-slide-title"></div>
+  <div id="notes-body"></div>
+  <div id="notes-shortcuts">
+    단축키: [→·Space·Enter] 다음 | [←] 이전 | [M] 목차 | [N] 노트 | [F] 전체화면 | [1~9] 각 차시 첫 장
+  </div>
+</aside>
+
+<div id="toc-overlay" role="dialog" aria-label="전체 차시 목차">
+  <div id="toc-top">
+    <div id="toc-brand">
+      <span>__DECK_SUB__</span>
+      <h1>__DECK_HEADING__</h1>
+    </div>
+    <div id="toc-actions">
+      <button id="resume-btn" type="button">이어서 보기</button>
+      <button id="toc-close-btn" type="button">현재 슬라이드로 닫기</button>
+    </div>
+  </div>
+  <div id="toc-grid"></div>
+</div>
+
+<script>
+const DATA = __BUNDLE_JSON__;
+
+(function() {
+  const lessons = DATA.lessons;
+  const images = DATA.images || {};
+  const STORAGE_KEY = DATA.storageKey || 'lesson_slides_bundle';
+
+  const stage = document.getElementById('stage');
+  const vpWrap = document.getElementById('viewport-wrap');
+  const progressFill = document.getElementById('progress-fill');
+  const statusText = document.getElementById('status-text');
+  const stepDots = document.getElementById('step-dots');
+  const tocOverlay = document.getElementById('toc-overlay');
+  const tocGrid = document.getElementById('toc-grid');
+  const resumeBtn = document.getElementById('resume-btn');
+  const notesTitle = document.getElementById('notes-slide-title');
+  const notesBody = document.getElementById('notes-body');
+  const btnNotes = document.getElementById('btn-notes');
+
+  let lIdx = 0;       // lesson index (0..lessons.length-1)
+  let sIdx = 0;       // slide index within lesson
+  let stepPos = 0;    // 0 .. stepNums.length
+  let stepNums = [];  // sorted unique step numbers on current slide
+  let buildMap = new Map();
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function replaceImagePlaceholders(rawHtml) {
+    return rawHtml.replace(/\{\{I:([a-zA-Z0-9_]+)\}\}/g, function(_, key) {
+      return images[key] || '';
+    });
+  }
+
+  function fitStage() {
+    const notesW = document.body.classList.contains('notes-open') ? 448 : 0;
+    const availW = Math.max(320, window.innerWidth - notesW - 28);
+    const availH = Math.max(220, window.innerHeight - 92);
+    const scale = Math.min(availW / 1920, availH / 1080);
+    const w = Math.round(1920 * scale);
+    const h = Math.round(1080 * scale);
+    vpWrap.style.width = w + 'px';
+    vpWrap.style.height = h + 'px';
+    stage.style.transform = 'scale(' + scale + ')';
+  }
+
+  function mountEmbeds(slideObj) {
+    const embeds = slideObj.embeds || [];
+    const holders = stage.querySelectorAll('section > div.emb[data-e]');
+    holders.forEach(function(el) {
+      const idx = parseInt(el.getAttribute('data-e'), 10);
+      const markup = embeds[idx];
+      if (!markup) return;
+      if (el.attachShadow) {
+        const root = el.shadowRoot || el.attachShadow({ mode: 'open' });
+        root.innerHTML = markup;
+      } else {
+        const ifr = document.createElement('iframe');
+        ifr.setAttribute('sandbox', 'allow-same-origin');
+        ifr.style.cssText = 'width:100%;height:100%;border:0;pointer-events:none';
+        ifr.srcdoc = '<!doctype html><html><body style="margin:0;overflow:hidden">' + markup + '</body></html>';
+        el.innerHTML = '';
+        el.appendChild(ifr);
+      }
+    });
+  }
+
+  function collectBuildSteps() {
+    buildMap = new Map();
+    const sec = stage.querySelector('section');
+    if (!sec) { stepNums = []; return; }
+    Array.prototype.forEach.call(sec.children, function(child) {
+      const attr = child.getAttribute('data-build-in');
+      if (!attr) return;
+      const parts = attr.trim().split(/\s+/);
+      const num = parseInt(parts[parts.length - 1], 10);
+      if (isNaN(num)) return;
+      if (!buildMap.has(num)) buildMap.set(num, []);
+      buildMap.get(num).push(child);
+    });
+    // format v5 덱: class="fragment" (data-fragment-index 먼저, 낮은 번호부터, 그다음 문서 순서)
+    const frags = Array.prototype.slice.call(sec.querySelectorAll('.fragment'));
+    if (frags.length) {
+      const withIdx = frags.filter(function(f) { return f.hasAttribute('data-fragment-index'); });
+      const noIdx = frags.filter(function(f) { return !f.hasAttribute('data-fragment-index'); });
+      let next = 1000;
+      withIdx.sort(function(a, b) { return parseInt(a.getAttribute('data-fragment-index'), 10) - parseInt(b.getAttribute('data-fragment-index'), 10); })
+        .forEach(function(f) { const n = parseInt(f.getAttribute('data-fragment-index'), 10); if (!buildMap.has(n)) buildMap.set(n, []); buildMap.get(n).push(f); f.__frag = true; });
+      noIdx.forEach(function(f) { const n = next++; buildMap.set(n, [f]); f.__frag = true; });
+    }
+    stepNums = Array.from(buildMap.keys()).sort(function(a, b) { return a - b; });
+  }
+
+  function applyStepVisibility(instant) {
+    stepNums.forEach(function(num, idx) {
+      const els = buildMap.get(num) || [];
+      const visible = idx < stepPos;
+      els.forEach(function(el) {
+        if (el.__frag) {
+          if (instant) { const pt = el.style.transition; el.style.transition = 'none'; el.classList.toggle('visible', visible); void el.offsetWidth; el.style.transition = pt; }
+          else el.classList.toggle('visible', visible);
+          el.classList.toggle('current-fragment', visible && idx === stepPos - 1);
+          return;
+        }
+        if (instant) {
+          const prevTrans = el.style.transition;
+          el.style.transition = 'none';
+          el.classList.toggle('b-hidden', !visible);
+          el.classList.toggle('b-shown', visible);
+          void el.offsetWidth;
+          el.style.transition = prevTrans;
+        } else {
+          el.classList.toggle('b-hidden', !visible);
+          el.classList.toggle('b-shown', visible);
+        }
+      });
+    });
+    // Highlight active step card on principle slides
+    const stepCards = stage.querySelectorAll('section > div[data-step-card]');
+    stepCards.forEach(function(card) {
+      const cIdx = parseInt(card.getAttribute('data-step-card'), 10);
+      card.classList.toggle('step-current', cIdx === stepPos);
+      card.classList.toggle('step-past', cIdx < stepPos);
+    });
+    updateHud();
+  }
+
+  function updateHud() {
+    const les = lessons[lIdx];
+    const sl = les.slides[sIdx];
+    const pct = ((sIdx + 1) / les.slides.length) * 100;
+    if (progressFill) progressFill.style.width = pct.toFixed(1) + '%';
+    statusText.textContent = les.lesson_no + '차시 · ' + pad2(sIdx + 1) + ' / ' + pad2(les.slides.length);
+    stepDots.innerHTML = '';
+    stepNums.forEach(function(_, i) {
+      const d = document.createElement('span');
+      d.className = 'sdot' + (i < stepPos ? ' done' : '');
+      stepDots.appendChild(d);
+    });
+    notesTitle.textContent = les.lesson_no + '차시 ' + pad2(sIdx + 1) + '장 · ' + sl.title;
+    notesBody.textContent = sl.notes || '';
+
+    const hash = '#' + les.lesson_no + '-' + pad2(sIdx + 1);
+    try { history.replaceState(null, '', hash); } catch (e) {}
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ lIdx: lIdx, sIdx: sIdx }));
+    } catch (e) {}
+
+    // Highlight current item in TOC
+    const items = tocGrid.querySelectorAll('.slide-item');
+    items.forEach(function(btn) {
+      const match = parseInt(btn.dataset.l, 10) === lIdx && parseInt(btn.dataset.s, 10) === sIdx;
+      btn.classList.toggle('current', match);
+    });
+  }
+
+  function renderSlide(newL, newS, revealAll, withFade) {
+    lIdx = Math.max(0, Math.min(lessons.length - 1, newL));
+    const les = lessons[lIdx];
+    sIdx = Math.max(0, Math.min(les.slides.length - 1, newS));
+    const sl = les.slides[sIdx];
+
+    if (withFade) {
+      stage.classList.add('fading');
+      setTimeout(function() { stage.classList.remove('fading'); }, 60);
+    }
+    stage.classList.toggle('v5', !!les.v5);
+    stage.setAttribute('data-l', String(lIdx));
+    stage.style.counterReset = 'page ' + sIdx;  // 쪽 번호(counter)가 실제 장 번호가 되게
+    stage.innerHTML = replaceImagePlaceholders(sl.html);
+
+    // Stop click propagation on external video links so clicking video never advances slide
+    stage.querySelectorAll('a[href]').forEach(function(a) {
+      a.addEventListener('click', function(ev) { ev.stopPropagation(); });
+    });
+
+    mountEmbeds(sl);
+    collectBuildSteps();
+    stepPos = revealAll ? stepNums.length : 0;
+    applyStepVisibility(true);
+    fitStage();
+  }
+
+  function next() {
+    if (tocOverlay.classList.contains('open')) return;
+    if (stepPos < stepNums.length) {
+      stepPos += 1;
+      applyStepVisibility(false);
+      return;
+    }
+    const les = lessons[lIdx];
+    if (sIdx + 1 < les.slides.length) {
+      renderSlide(lIdx, sIdx + 1, false, true);
+    } else if (lIdx + 1 < lessons.length) {
+      renderSlide(lIdx + 1, 0, false, true);
+    }
+  }
+
+  function prev() {
+    if (tocOverlay.classList.contains('open')) return;
+    if (stepPos > 0) {
+      stepPos -= 1;
+      applyStepVisibility(false);
+      return;
+    }
+    if (sIdx > 0) {
+      renderSlide(lIdx, sIdx - 1, true, true);
+    } else if (lIdx > 0) {
+      const prevLes = lessons[lIdx - 1];
+      renderSlide(lIdx - 1, prevLes.slides.length - 1, true, true);
+    }
+  }
+
+  function toggleToc(forceState) {
+    const open = typeof forceState === 'boolean' ? forceState : !tocOverlay.classList.contains('open');
+    tocOverlay.classList.toggle('open', open);
+    if (open) updateResumeBanner();
+  }
+
+  function toggleNotes(forceState) {
+    const open = typeof forceState === 'boolean' ? forceState : !document.body.classList.contains('notes-open');
+    document.body.classList.toggle('notes-open', open);
+    btnNotes.classList.toggle('active-toggle', open);
+    fitStage();
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen && document.exitFullscreen();
+    }
+  }
+
+  function updateResumeBanner() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) { resumeBtn.style.display = 'none'; return; }
+      const saved = JSON.parse(raw);
+      if (lessons[saved.lIdx] && lessons[saved.lIdx].slides[saved.sIdx]) {
+        const les = lessons[saved.lIdx];
+        resumeBtn.style.display = 'inline-flex';
+        resumeBtn.style.alignItems = 'center';
+        resumeBtn.textContent = '이어서 보기 (' + les.lesson_no + '차시 · ' + pad2(saved.sIdx + 1) + '장)';
+        resumeBtn.onclick = function() {
+          renderSlide(saved.lIdx, saved.sIdx, false, false);
+          toggleToc(false);
+        };
+      }
+    } catch (e) {
+      resumeBtn.style.display = 'none';
+    }
+  }
+
+  function buildToc() {
+    tocGrid.innerHTML = '';
+    lessons.forEach(function(les, li) {
+      const quizCount = les.slides.filter(function(s) { return s.quiz; }).length;
+      const col = document.createElement('div');
+      col.className = 'lesson-col';
+      col.innerHTML =
+        '<span class="lesson-badge">' + les.lesson_no + '차시' + (les.pages ? ' · ' + les.pages : '') + '</span>' +
+        '<h2>' + les.title + '</h2>' +
+        '<p class="lesson-meta">총 ' + les.slides.length + '장 · 참여 퀴즈 ' + quizCount + '개 · 45분 수업</p>' +
+        '<button type="button" class="start-lesson-btn">' + les.lesson_no + '차시 처음부터 시작 ▶</button>' +
+        '<div class="slide-list"></div>';
+      col.querySelector('.start-lesson-btn').addEventListener('click', function() {
+        renderSlide(li, 0, false, false);
+        toggleToc(false);
+      });
+      const listEl = col.querySelector('.slide-list');
+      les.slides.forEach(function(sl, si) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'slide-item';
+        btn.dataset.l = li;
+        btn.dataset.s = si;
+        const cleanTitle = sl.title.replace(/^\[퀴즈\]\s*/, '');
+        btn.innerHTML =
+          '<span class="s-num">' + pad2(si + 1) + '</span>' +
+          '<span class="s-ttl">' + cleanTitle + '</span>' +
+          (sl.quiz ? '<span class="q-tag">퀴즈</span>' : '');
+        btn.addEventListener('click', function() {
+          renderSlide(li, si, false, false);
+          toggleToc(false);
+        });
+        listEl.appendChild(btn);
+      });
+      tocGrid.appendChild(col);
+    });
+  }
+
+  function parseHash() {
+    const m = (location.hash || '').match(/^#(\d+)-(\d+)$/);
+    if (!m) return null;
+    const lNo = parseInt(m[1], 10);
+    const sNo = parseInt(m[2], 10);
+    const foundL = lessons.findIndex(function(x) { return x.lesson_no === lNo; });
+    if (foundL < 0) return null;
+    const foundS = Math.max(0, Math.min(lessons[foundL].slides.length - 1, sNo - 1));
+    return { lIdx: foundL, sIdx: foundS };
+  }
+
+  // Stage click & touch swipe
+  let touchX = null;
+  vpWrap.addEventListener('click', function(ev) {
+    if (ev.target.closest('a[href]')) return;
+    const rect = vpWrap.getBoundingClientRect();
+    const relX = (ev.clientX - rect.left) / rect.width;
+    if (relX <= 0.15) prev(); else next();
+  });
+  vpWrap.addEventListener('touchstart', function(ev) {
+    if (ev.touches.length === 1) touchX = ev.touches[0].clientX;
+  }, { passive: true });
+  vpWrap.addEventListener('touchend', function(ev) {
+    if (touchX === null || !ev.changedTouches.length) return;
+    const dx = ev.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 45) {
+      if (dx < 0) next(); else prev();
+    }
+  }, { passive: true });
+
+  // Control buttons
+  document.getElementById('btn-next').addEventListener('click', next);
+  document.getElementById('btn-prev').addEventListener('click', prev);
+  document.getElementById('btn-toc').addEventListener('click', function() { toggleToc(); });
+  document.getElementById('btn-notes').addEventListener('click', function() { toggleNotes(); });
+  document.getElementById('notes-close').addEventListener('click', function() { toggleNotes(false); });
+  document.getElementById('btn-fs').addEventListener('click', toggleFullscreen);
+  document.getElementById('toc-close-btn').addEventListener('click', function() { toggleToc(false); });
+
+  // Keyboard & Presenter remote shortcuts
+  window.addEventListener('keydown', function(ev) {
+    if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+    const k = ev.key;
+    if (k === 'Escape') {
+      if (tocOverlay.classList.contains('open')) { toggleToc(false); ev.preventDefault(); }
+      else if (document.body.classList.contains('notes-open')) { toggleNotes(false); ev.preventDefault(); }
+      return;
+    }
+    if (k === 'm' || k === 'M') { toggleToc(); ev.preventDefault(); return; }
+    if (k === 'n' || k === 'N') { toggleNotes(); ev.preventDefault(); return; }
+    if (k === 'f' || k === 'F') { toggleFullscreen(); ev.preventDefault(); return; }
+    if (/^[1-9]$/.test(k)) {
+      const target = parseInt(k, 10) - 1;
+      if (lessons[target]) { toggleToc(false); renderSlide(target, 0, false, true); ev.preventDefault(); }
+      return;
+    }
+    if (tocOverlay.classList.contains('open')) return;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') {
+      next(); ev.preventDefault();
+    } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') {
+      prev(); ev.preventDefault();
+    } else if (k === 'Home') {
+      renderSlide(lIdx, 0, false, true); ev.preventDefault();
+    } else if (k === 'End') {
+      renderSlide(lIdx, lessons[lIdx].slides.length - 1, true, true); ev.preventDefault();
+    }
+  });
+
+  window.addEventListener('resize', fitStage);
+
+  // Expose tiny helper for automated visual verification
+  window.__SLIDE_API__ = {
+    go: function(li, si, revealAll) { toggleToc(false); renderSlide(li, si, !!revealAll, false); },
+    next: next,
+    prev: prev,
+    openToc: function(v) { toggleToc(v); },
+    openNotes: function(v) { toggleNotes(v); },
+    state: function() { return { lIdx: lIdx, sIdx: sIdx, stepPos: stepPos, totalSteps: stepNums.length }; }
+  };
+
+  buildToc();
+  const initialFromHash = parseHash();
+  if (initialFromHash) {
+    renderSlide(initialFromHash.lIdx, initialFromHash.sIdx, false, false);
+    toggleToc(false);
+  } else {
+    renderSlide(0, 0, false, false);
+    if (lessons.length > 1) toggleToc(true);
+  }
+})();
+</script>
+</body>
+</html>

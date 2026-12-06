@@ -29,6 +29,17 @@
 
 anatomy는 Node.js와 크롬으로 그림을 만들고 검사하므로, 코드 실행이 되는 환경(Claude Code, Cowork, 코드 실행이 켜진 Claude 앱)에서 씁니다.
 
+### 함께 쓰면 좋은 스킬: impeccable
+
+슬라이드 디자인(색·글꼴·배치)을 점검하고 다듬을 때 [pbakaus/impeccable](https://github.com/pbakaus/impeccable)(Apache 2.0)을 함께 쓰면 좋습니다. 화면 디자인 전문 스킬로, 결과물을 실제로 찍어 보고 고칩니다.
+
+- 설치: Claude Code `npx skills add pbakaus/impeccable` · Claude 앱은 저장소의 `impeccable` 스킬 폴더를 ZIP으로 올리기
+- 이렇게 씁니다
+  - **새 덱 디자인을 정할 때:** "impeccable로 이 덱의 색과 글꼴을 정해 줘" — 0장(내 수업 방식)과 4장(디자인 기본값)을 바꿀 때
+  - **다 만든 뒤 점검:** `critique`(보기 좋은지 평가), `audit`(글자 크기·대비·접근성), `polish`(마지막 다듬기)
+  - **밋밋하거나 너무 요란할 때:** `bolder` / `quieter`, 간격·위계가 어수선하면 `layout`, 글꼴 위계는 `typeset`
+- 지킬 것: 교실 빔 기준(글자 24px 이상, 맨 뒷자리에서 읽히는 대비)과 이 스킬의 덱 색(남색·주황·크림)을 브리프로 먼저 알려 줍니다. impeccable은 브리프를 우선하므로 수업용 규칙이 유지됩니다.
+
 ## 내 수업에 맞게 고치기
 
 `lesson-slides/SKILL.md`의 **0장 "내 수업 방식"** 만 고치면 됩니다. 모둠 활동 여부, 퀴즈 진행 방식, 퀴즈 소재 같은 것이 여기 있어요.

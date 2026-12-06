@@ -104,7 +104,7 @@
   :where(#stage) th, :where(#stage) td { padding: 0.35em 0.6em; text-align: left; border-bottom: 1px solid rgba(28, 43, 58, 0.16); }
   :where(#stage) th { border-bottom: 2px solid rgba(28, 43, 58, 0.35); }
   /* 예전 방식(인라인) 덱만: div 기본이 세로 flex */
-  #stage:not(.v5) div { display: flex; flex-direction: column; }
+  #stage:not(.v5) div:not([style*="display"]) { display: flex; flex-direction: column; }
   #stage div.emb { display: block; pointer-events: none; }
 
   /* Build animations using individual CSS translate/scale properties (never overwrites inline transform!) */

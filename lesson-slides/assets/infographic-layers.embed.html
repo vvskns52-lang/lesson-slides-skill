@@ -1,0 +1,28 @@
+<style>
+.eroot,html,body{margin:0}
+.lay{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.l1{animation-delay:.2s}.l2{animation-delay:.6s}.l3{animation-delay:1.0s}
+@keyframes rise{from{opacity:0;transform:translateY(-60px)}to{opacity:1;transform:none}}
+.gap{animation:split 1.4s ease-in-out 1.8s both}
+.g2{--d:-40px}.g3{--d:-80px}
+@keyframes split{to{transform:translateY(var(--d))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<svg width="900" height="640" viewBox="0 0 900 640">
+ <!-- 아이소메트릭 판: 가운데 (cx,cy), 반폭 w, 반깊이 h=w*0.577, 두께 t -->
+ <g class="gap g1"><g class="lay l1">
+  <polygon points="450,420 690,481 450,542 210,481" fill="#E9B98F"/>
+  <polygon points="210,481 450,542 450,582 210,521" fill="#C98A5A"/>
+  <polygon points="450,542 690,481 690,521 450,582" fill="#A96C3F"/>
+ </g></g>
+ <g class="gap g2"><g class="lay l2">
+  <polygon points="450,340 690,401 450,462 210,401" fill="#9CC3E6"/>
+  <polygon points="210,401 450,462 450,502 210,441" fill="#6E9FCB"/>
+  <polygon points="450,462 690,401 690,441 450,502" fill="#4C7FAE"/>
+ </g></g>
+ <g class="gap g3"><g class="lay l3">
+  <polygon points="450,260 690,321 450,382 210,321" fill="#F6C27D"/>
+  <polygon points="210,321 450,382 450,422 210,361" fill="#E39A43"/>
+  <polygon points="450,382 690,321 690,361 450,422" fill="#C27728"/>
+ </g></g>
+</svg>

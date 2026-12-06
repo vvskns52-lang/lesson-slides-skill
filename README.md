@@ -34,7 +34,7 @@ anatomy는 Node.js와 크롬으로 그림을 만들고 검사하므로, 코드 �
 
 ## 예시
 
-`examples/` 에 이 스킬로 만든 **태양광과 태양열 1차시(17장)** 가 있습니다.
+`examples/` 에 이 스킬로 만든 **태양광과 태양열 1차시(15장)** 가 있습니다.
 
 - `examples/태양광과태양열_1차시_수업슬라이드.html` — 내려받아 크롬·엣지로 열면 바로 수업할 수 있는 묶음 파일
 - `examples/solar-1/` — Claude 슬라이드 게시본 원본(`project/deck.json`, `deck.css`, `slides/*.html`)

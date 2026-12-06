@@ -1,105 +1,92 @@
-/* 태양광과 태양열 · lesson-slides 예시 (수송 1차시 덱의 모양을 따름) */
-body { font-family: 'Noto Sans KR', Arial, sans-serif; color: #1C2B3A; }
-section { background: #F5F3EE; color: #1C2B3A; padding: 128px 128px 160px; display: flex; flex-direction: column; gap: 48px; counter-increment: page; }
-section.alt { background: #E9E5DC; }
-section.dark { background: #1C2B3A; color: #F5F3EE; }
+/* 태양광과 태양열 · lesson-slides 예시 */
+/* ===== 테마: 아래 세 줄 중 하나만 남긴다 (references/themes.md) =====
+   light    : 모든 장 아이보리, 상자 흰색
+   bookend  : 본문은 light, 표지·골든벨·정리(.book)만 남색   ← 기본
+   dark     : 모든 장 남색, 상자 진한 남색
+   어느 테마든 상자 색은 한 가지, 강조 상자(.em)는 같은 색 + 왼쪽 주황 줄. */
+section, section.alt { --bg:#F5F3EE; --ink:#1C2B3A; --sub:#46515C; --mute:#6B7076; --card:#FFFFFF; --line:#E2DDD2; --band:#F0ECE4; --kick:#B04E15; --em-bg:#FFFFFF; --em-line:#E2DDD2; --blue:#2E6FA7; }
+section.book { --bg:#1C2B3A; --ink:#F5F3EE; --sub:#BCC6CF; --mute:#8FA0B2; --card:#26384A; --line:#3A4C5E; --band:#22334A; --kick:#F08A3C; --em-bg:#26384A; --em-line:#3A4C5E; --blue:#8DBBE6; }
+section { background: var(--bg); color: var(--ink); padding: 128px 128px 160px; display: flex; flex-direction: column; gap: 48px; counter-increment: page; }
+body { font-family: 'Noto Sans KR', Arial, sans-serif; }
+.sub { color: var(--sub); } .blue { color: var(--blue); } .mute { color: var(--mute); }
 .hd { display: flex; flex-direction: column; gap: 12px; }
-.kick { font-size: 24px; font-weight: 700; color: #B04E15; letter-spacing: 2px; }
-.dark .kick { color: #F08A3C; }
+.kick { font-size: 24px; font-weight: 700; color: var(--kick); letter-spacing: 2px; }
 .ttl { font-family: 'Black Han Sans', Arial, sans-serif; font-size: 64px; font-weight: 400; line-height: 1.15; }
-.foot { position: absolute; left: 128px; bottom: 64px; width: 900px; font-size: 24px; color: #6B7076; }
-.dark .foot { color: #8FA0B2; }
+.foot { position: absolute; left: 128px; bottom: 64px; width: 900px; font-size: 24px; color: var(--mute); }
 .foot::after { content: ' · ' counter(page); }
 .vid { position: absolute; right: 128px; bottom: 56px; font-size: 24px; font-weight: 700; background: #D8402F; color: #FFFFFF; padding: 8px 26px; border-radius: 999px; }
 .vid a { color: #FFFFFF; }
-/* 카드 */
+/* 상자: 한 가지 색. 강조(.em)는 왼쪽 주황 줄 */
 .cards { display: flex; gap: 32px; }
-.cd { flex: 1; background: #FBFAF7; border: 1px solid #E2DDD2; border-radius: 24px; padding: 40px; display: flex; flex-direction: column; gap: 18px; }
-.cd .q { font-family: 'Black Han Sans', Arial, sans-serif; font-size: 44px; color: #B04E15; }
+.cd { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 40px; display: flex; flex-direction: column; gap: 18px; }
+.cd .q { font-family: 'Black Han Sans', Arial, sans-serif; font-size: 44px; color: var(--kick); }
 .cd .h { font-size: 40px; font-weight: 700; line-height: 1.3; }
-.cd .t { font-size: 30px; color: #46515C; line-height: 1.5; }
-.cd.navy { background: #1C2B3A; border-color: #1C2B3A; color: #F5F3EE; }
-.cd.navy .t { color: #BCC6CF; }
+.cd .t { font-size: 30px; color: var(--sub); line-height: 1.5; }
+.em { box-shadow: inset 8px 0 0 #F08A3C; }
+.cd.em { background: var(--em-bg); border-color: var(--em-line); }
 .big { font-family: 'Black Han Sans', Arial, sans-serif; font-size: 72px; font-weight: 400; line-height: 1.1; }
-.hanja { font-size: 26px; color: #6B7076; }
-.navy .hanja { color: #BCC6CF; }
-/* 목표 줄 */
-.goal { display: flex; align-items: center; gap: 36px; background: #FBFAF7; border: 1px solid #E2DDD2; border-radius: 20px; padding: 30px 44px; }
+.hanja { font-size: 26px; color: var(--mute); }
+.goal { display: flex; align-items: center; gap: 36px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 30px 44px; }
 .goal .n { font-family: 'Black Han Sans', Arial, sans-serif; font-size: 56px; color: #F08A3C; width: 56px; }
 .goal .g { font-size: 38px; font-weight: 700; }
-/* 그림 카드 (아이콘 + 이름 + 정답 칩) */
 .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
 .grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 24px; }
-.ic { background: #FBFAF7; border-radius: 18px; padding: 24px 28px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ic { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px 28px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .ic .nm { font-size: 30px; font-weight: 700; text-align: center; }
 .chip { font-size: 26px; font-weight: 700; padding: 6px 20px; border-radius: 999px; text-align: center; }
 .chip.light { background: #DCE8F3; color: #1F4E7A; }
 .chip.heat { background: #FBE3CF; color: #8A3A0C; }
-.chip.navy { background: #1C2B3A; color: #F5F3EE; }
-/* 흐름(정거장) */
+.chip.em { box-shadow: none; border: 3px solid #F08A3C; color: var(--ink); }
 .flow { display: flex; align-items: flex-start; justify-content: space-between; }
 .st { width: 250px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.st .yr { font-family: 'Black Han Sans', Arial, sans-serif; font-size: 36px; color: #B04E15; }
-.st .box { background: #FBFAF7; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 250px; }
+.st .yr { font-family: 'Black Han Sans', Arial, sans-serif; font-size: 36px; color: var(--kick); }
+.st .box { background: var(--card); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 250px; }
 .st .nm { font-size: 30px; font-weight: 700; text-align: center; }
-.st .t { font-size: 24px; color: #46515C; text-align: center; line-height: 1.4; }
+.st .t { font-size: 24px; color: var(--sub); text-align: center; line-height: 1.4; }
 .arw { font-size: 44px; color: #F08A3C; margin-top: 120px; }
 .rail { height: 6px; background: #F08A3C; border-radius: 3px; }
-/* 단계 카드(오른쪽 세로) */
 .steps { display: flex; flex-direction: column; gap: 16px; }
-.sp { background: #FBFAF7; border-radius: 18px; padding: 20px 28px; display: flex; flex-direction: column; gap: 6px; }
+.sp { background: var(--card); border-radius: 18px; padding: 20px 28px; display: flex; flex-direction: column; gap: 6px; }
 .sp .h { font-size: 32px; font-weight: 700; }
 .sp .h span { color: #F08A3C; }
-.sp .t { font-size: 26px; color: #46515C; line-height: 1.45; }
-.dark .sp { background: #26384A; }
-.dark .sp .t { color: #BCC6CF; }
+.sp .t { font-size: 26px; color: var(--sub); line-height: 1.45; }
 .note { border: 2px dashed #F08A3C; border-radius: 16px; padding: 16px 26px; font-size: 26px; line-height: 1.5; }
-.note b { color: #B04E15; }
-.dark .note b { color: #F08A3C; }
-.pic { background: #FBFAF7; border-radius: 20px; display: flex; align-items: center; justify-content: center; }
-.dark .pic { background: #F5F3EE; }
+.note b { color: var(--kick); }
+.pic { background: #FFFFFF; border: 1px solid var(--line); border-radius: 20px; display: flex; align-items: center; justify-content: center; }
 .cap { font-size: 30px; font-weight: 700; text-align: center; }
-.cap span { color: #B04E15; }
-.dark .cap span { color: #F08A3C; }
-/* 장면 위 번호 */
-.spot { position: absolute; width: 56px; height: 56px; border-radius: 28px; background: #F08A3C; color: #1C2B3A; font-size: 30px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 4px solid #FBFAF7; }
-.hs { display: flex; align-items: center; gap: 18px; background: #FBFAF7; border-radius: 16px; padding: 16px 24px; }
+.cap span { color: var(--kick); }
+.spot { position: absolute; width: 56px; height: 56px; border-radius: 28px; background: #F08A3C; color: #1C2B3A; font-size: 30px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 4px solid #FFFFFF; }
+.hs { display: flex; align-items: center; gap: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 24px; }
 .hs .n { font-family: 'Black Han Sans', Arial, sans-serif; font-size: 44px; color: #F08A3C; width: 40px; }
 .hs .h { font-size: 30px; font-weight: 700; }
-.hs .t { font-size: 24px; color: #46515C; }
-.hs.navy { background: #1C2B3A; color: #F5F3EE; }
-.hs.navy .t { color: #BCC6CF; }
-/* 표 */
-.tbl { font-size: 30px; color: #1C2B3A; }
+.hs .t { font-size: 24px; color: var(--sub); }
+.hs.em { background: var(--em-bg); }
+.tbl { font-size: 30px; color: var(--ink); }
 .tbl th { font-weight: 700; }
-.thead { background: #1C2B3A; color: #F5F3EE; }
-.band { background: #EFEBE3; }
-/* 숙제(문제 → 풀이) */
+.thead { background: var(--ink); color: var(--bg); }
+.band { background: var(--band); }
 .pr { display: flex; align-items: center; gap: 24px; }
-.pr .l { width: 520px; background: #FBFAF7; border-radius: 16px; padding: 14px 24px; display: flex; align-items: center; gap: 16px; }
-.pr .r { flex: 1; background: #1C2B3A; color: #F5F3EE; border-radius: 16px; padding: 16px 28px; display: flex; flex-direction: column; gap: 4px; }
+.pr .l { width: 520px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 24px; display: flex; align-items: center; gap: 16px; }
+.pr .r { flex: 1; background: var(--em-bg); border: 1px solid var(--line); box-shadow: inset 8px 0 0 #F08A3C; border-radius: 16px; padding: 16px 28px 16px 36px; display: flex; flex-direction: column; gap: 4px; }
 .pr .h { font-size: 30px; font-weight: 700; }
-.pr .t { font-size: 24px; color: #46515C; }
-.pr .r .t { color: #F2C14E; }
+.pr .t { font-size: 24px; color: var(--sub); }
 .pr .a { font-size: 44px; color: #F08A3C; }
-/* 상황 카드 빈칸 */
-.blank { border-bottom: 2px solid #BCC6CF; padding-bottom: 6px; font-size: 26px; color: #6B7076; }
-/* 골든벨 */
+.blank { border-bottom: 2px solid var(--line); padding-bottom: 6px; font-size: 26px; color: var(--mute); }
 .gb { position: relative; height: 618px; }
-.gbm { position: absolute; left: 0; top: 0; width: 1664px; height: 618px; background: #26384A; border-radius: 24px; padding: 56px 64px; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
-.gbm .k { font-size: 32px; font-weight: 700; color: #F08A3C; }
+.gbm { position: absolute; left: 0; top: 0; width: 1664px; height: 618px; background: var(--card); border: 1px solid var(--line); box-shadow: inset 8px 0 0 #F08A3C; border-radius: 24px; padding: 56px 64px; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.gbm .k { font-size: 32px; font-weight: 700; color: var(--kick); }
 .gbm .r { font-size: 42px; font-weight: 700; line-height: 1.4; }
-.gbm .r span { color: #F2C14E; }
-.gbq { position: absolute; left: 0; top: 0; width: 1664px; height: 618px; background: #FBFAF7; color: #1C2B3A; border-radius: 24px; padding: 64px 72px; display: flex; flex-direction: column; gap: 36px; }
-.gbq .qn { font-family: 'Black Han Sans', Arial, sans-serif; font-size: 72px; color: #B04E15; line-height: 1; }
+.gbm .r span { color: #F08A3C; }
+.gbq { position: absolute; left: 0; top: 0; width: 1664px; height: 618px; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 24px; padding: 64px 72px; display: flex; flex-direction: column; gap: 36px; }
+.gbq .qn { font-family: 'Black Han Sans', Arial, sans-serif; font-size: 72px; color: var(--kick); line-height: 1; }
 .gbq .qt { font-size: 52px; font-weight: 700; line-height: 1.35; }
-.gbq .how { font-size: 28px; color: #6B7076; }
+.gbq .how { font-size: 28px; color: var(--mute); }
 .gba { position: absolute; right: 72px; bottom: 56px; font-size: 40px; font-weight: 700; background: #F08A3C; color: #1C2B3A; padding: 12px 36px; border-radius: 999px; }
-/* 정리 */
-.sum { display: flex; align-items: center; gap: 32px; border-bottom: 2px solid #3A4C5E; padding: 22px 0; }
+.sum { display: flex; align-items: center; gap: 32px; border-bottom: 2px solid var(--line); padding: 22px 0; }
 .sum .n { font-family: 'Black Han Sans', Arial, sans-serif; font-size: 44px; color: #F08A3C; }
 .sum .s { font-size: 32px; line-height: 1.5; }
 .exitc { flex: 1; border-radius: 20px; padding: 28px 36px; display: flex; flex-direction: column; gap: 10px; }
+.exitc.em { background: var(--card); border: 1px solid var(--line); }
 .exitc .k { font-size: 24px; font-weight: 700; }
 .exitc .h { font-size: 32px; font-weight: 700; line-height: 1.4; }
 /* 클릭 등장 · 도착 */

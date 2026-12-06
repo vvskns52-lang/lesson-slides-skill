@@ -25,6 +25,8 @@
 - Claude Code: `npx skills add wheresryan22/anatomy -g -a claude-code`
 - Claude 앱: 저장소를 ZIP으로 받아 `anatomy` 폴더만 다시 압축해 사용자 지정 → 스킬 → + 로 올리기 (예시 이미지·PDF는 빼도 됩니다)
 
+스킬 안 `lesson-slides/assets/anatomy/`에 덱 색에 맞춘 그림 틀(장면·아이콘), 찍기·자르기·번호 자리 도구, 완성 예시 4개가 들어 있어서, 새 덱은 이것을 복사해 물체만 바꿔 그리면 됩니다. 원리 장면 2~3개와 퀴즈 아이콘을 모두 이 방식으로 그리고, 단순 도형 아이콘은 쓰지 않습니다.
+
 anatomy는 Node.js와 크롬으로 그림을 만들고 검사하므로, 코드 실행이 되는 환경(Claude Code, Cowork, 코드 실행이 켜진 Claude 앱)에서 씁니다.
 
 ## 내 수업에 맞게 고치기

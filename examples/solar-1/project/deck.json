@@ -1,0 +1,7 @@
+{"v":5,"createdOnFiles":{"v":1,"at":"2026-12-06T05:13:00Z"},"lists":"css","format":{"v":1,"shared":["project/deck.css"]},
+"title":"태양광과 태양열 · 1차시 (lesson-slides 예시)",
+"order":["cover","goals","open","quiz-ox1","two-ways","pv-steps","pv-3d","quiz-sort","st-heat","st-power","quiz-ox2","compare","pros-cons","quiz-who","apply","summary","exit"],
+"sections":{"s1":{"description":"도입: 표지 모션, 학습 목표, 생각 열기와 상식 O/X","start":"cover"},"s2":{"description":"전개 1: 태양광 발전의 원리와 셀·모듈·어레이","start":"two-ways"},"s3":{"description":"전개 2: 태양열 이용과 태양열 발전","start":"st-heat"},"s4":{"description":"전개 3: 비교와 장단점, 상황 퀴즈","start":"compare"},"s5":{"description":"정리: 적용, 3줄 요약, 출구 질문","start":"apply"}},
+"cover":"cover",
+"faces":{"black-han-sans":{"family":"Black Han Sans","href":"https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap"},"noto-sans-kr":{"family":"Noto Sans KR","href":"https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap"}},
+"designSystems":[]}

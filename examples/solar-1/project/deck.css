@@ -16,6 +16,7 @@ body { font-family: 'Noto Sans KR', Arial, sans-serif; }
 .foot::after { content: ' · ' counter(page); }
 .vid { position: absolute; right: 128px; bottom: 56px; font-size: 24px; font-weight: 700; background: #D8402F; color: #FFFFFF; padding: 8px 26px; border-radius: 999px; }
 .vid a { color: #FFFFFF; }
+.vid.lab { background: #F08A3C; } .vid.lab a { color: #1C2B3A; }
 /* 상자: 한 가지 색. 강조(.em)는 왼쪽 주황 줄 */
 .cards { display: flex; gap: 32px; }
 .cd { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 40px; display: flex; flex-direction: column; gap: 18px; }

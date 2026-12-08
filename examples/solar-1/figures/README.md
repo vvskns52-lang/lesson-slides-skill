@@ -1,12 +1,12 @@
-# 예시 덱 그림 만들기 (anatomy 스킬)
+# 예시 덱 그림 만들기 (anatomy kit)
 
-이 폴더의 스크립트로 `solar-1/img/` 의 그림을 다시 만든다. anatomy 스킬(github.com/wheresryan22/anatomy)이 필요하다.
+이 폴더의 스크립트로 `solar-1/img/` 의 그림을 다시 만든다. kit는 `lesson-slides/assets/anatomy/kit/`의 사본을 써서 따로 설치할 것이 없다.
 
 ```
-ANATOMY=~/.claude/skills/anatomy node pv.mjs       # 지붕 태양광 → pv.html, pv.json(번호 위치)
-ANATOMY=~/.claude/skills/anatomy node heater.mjs   # 태양열 온수기(욕실 단면)
-ANATOMY=~/.claude/skills/anatomy node tower.mjs    # 탑형 태양열 발전소
-ANATOMY=~/.claude/skills/anatomy node icons.mjs    # 아이콘 17개 → ic/*.html
+node pv.mjs       # 지붕 태양광 → pv.html, pv.json(번호 위치)
+node heater.mjs   # 태양열 온수기(욕실 단면)
+node tower.mjs    # 탑형 태양열 발전소
+node icons.mjs    # 아이콘 17개 → ic/*.html
 ```
 
 만든 html을 크롬으로 2배 크기 PNG로 찍은 뒤(투명 배경), 슬라이드에 그림으로 올린다. `*.json`의 `spots`는 그림 위 번호(①②③④)를 놓을 자리(그림 좌표 900×640 기준)다.

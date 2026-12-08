@@ -1,10 +1,11 @@
 # anatomy 그림 도구 (lesson-slides)
 
-수업 슬라이드의 **원리 장면 그림(2~3개)** 과 **퀴즈·흐름 아이콘**을 anatomy 스킬(github.com/wheresryan22/anatomy)로 덱 색에 맞춰 그리는 틀이다. Node 20 이상, Playwright(크롬), Python Pillow가 필요하다.
+수업 슬라이드의 **원리 장면 그림(2~3개)** 과 **퀴즈·흐름 아이콘**을 anatomy kit로 덱 색에 맞춰 그리는 틀이다. kit 3개(`kit/iso-kit.mjs`·`lathe.mjs`·`tube.mjs`, github.com/wheresryan22/anatomy, MIT)가 함께 들어 있어 anatomy 스킬을 따로 설치하지 않아도 된다. Node 20 이상, Playwright(크롬), Python Pillow가 필요하다.
 
 | 파일 | 하는 일 |
 |---|---|
-| `common.mjs` | anatomy kit 불러오기(`ANATOMY` 환경 변수, 기본 `~/.claude/skills/anatomy`), **덱 색 CSS**(남색 선·크림 바탕·태양 전지 남색·데운 물 주황·찬물 파랑·잔디·유리·물 …), 그리기 도구(`tools`), 장면 저장(`saveFigure`: 그림 + 번호 자리), 아이콘 틀(`icon`) |
+| `kit/` | anatomy kit 사본 3개와 라이선스 |
+| `common.mjs` | kit 불러오기(기본은 `kit/` 사본, `ANATOMY` 환경 변수를 주면 설치한 anatomy 스킬의 kit), **덱 색 CSS**(남색 선·크림 바탕·태양 전지 남색·데운 물 주황·찬물 파랑·잔디·유리·물 …), 그리기 도구(`tools`), 장면 저장(`saveFigure`: 그림 + 번호 자리), 아이콘 틀(`icon`) |
 | `scene-template.mjs` | 장면 그림 틀. 복사해서 물체만 바꾼다 |
 | `icon-template.mjs` | 아이콘 틀(계산기·모듈 예) |
 | `example-pv.mjs` · `example-heater.mjs` · `example-tower.mjs` · `example-icons.mjs` | 완성 예시(태양광 지붕, 태양열 온수기 욕실 단면, 탑형 태양열 발전소, 아이콘 17개) |
@@ -16,7 +17,7 @@
 ```
 cp -r assets/anatomy ./figs && cd figs
 cp scene-template.mjs my-scene.mjs        # 물체를 그린다
-ANATOMY=~/.claude/skills/anatomy node my-scene.mjs
+node my-scene.mjs                          # kit는 kit/ 사본을 씀
 node shoot.mjs && python finish.py        # 찍고 자르고 검사 시트
 ```
 

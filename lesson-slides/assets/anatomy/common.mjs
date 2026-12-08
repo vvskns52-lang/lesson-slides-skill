@@ -1,8 +1,8 @@
-// anatomy 스킬 폴더 위치: ANATOMY=경로 node pv.mjs (기본: ~/.claude/skills/anatomy)
-import { homedir } from "node:os";
-import { pathToFileURL } from "node:url";
-const ROOT = process.env.ANATOMY || `${homedir()}/.claude/skills/anatomy`;
-const kit = (f) => import(pathToFileURL(`${ROOT}/kit/${f}`).href);
+// anatomy kit: 이 폴더의 kit/ 사본을 기본으로 쓴다(따로 설치 필요 없음).
+// 설치한 anatomy 스킬의 새 kit를 쓰려면: ANATOMY=설치경로 node my-scene.mjs
+import { pathToFileURL, fileURLToPath } from "node:url";
+const ROOT = process.env.ANATOMY ? `${process.env.ANATOMY}/kit` : fileURLToPath(new URL("./kit", import.meta.url));
+const kit = (f) => import(pathToFileURL(`${ROOT}/${f}`).href);
 const k = await kit("iso-kit.mjs");
 const G = await kit("lathe.mjs");
 const T = await kit("tube.mjs");

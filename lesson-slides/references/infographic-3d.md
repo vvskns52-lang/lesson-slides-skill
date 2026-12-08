@@ -2,9 +2,9 @@
 
 교과서 PDF를 받으면 그림을 잘라 넣는 것(textbook-images.md)과 별개로, **구조·과정·층·비교를 보여 주는 그림**은 입체 인포그래픽으로 다시 그려 개념 장의 중심 그림으로 쓴다. 교과서 그림을 그대로 크게 보여 주는 것보다 학생 눈에 구조가 잘 들어온다.
 
-## 먼저: anatomy 스킬로 그린다
+## 먼저: anatomy kit로 그린다
 
-입체 그림은 **anatomy 스킬**(github.com/wheresryan22/anatomy, MIT)이 설치돼 있으면 그것으로 그린다. 실물 부품 수십 개를 4단계 명암으로 쌓아 그려서 손으로 그린 도형보다 훨씬 진짜 같다. 틀과 도구는 이 스킬의 `assets/anatomy/`에 있다(README 참고).
+입체 그림은 **anatomy kit**(github.com/wheresryan22/anatomy, MIT)로 그린다. kit는 이 스킬의 `assets/anatomy/kit/`에 함께 들어 있어 **따로 설치하지 않는다.** 실물 부품 수십 개를 4단계 명암으로 쌓아 그려서 손으로 그린 도형보다 훨씬 진짜 같다. 틀과 도구도 `assets/anatomy/`에 있다(README 참고). 새 버전 kit를 쓰고 싶을 때만 anatomy 스킬을 설치하고 `ANATOMY=설치경로`를 준다.
 
 ### 한 차시에 그리는 것
 

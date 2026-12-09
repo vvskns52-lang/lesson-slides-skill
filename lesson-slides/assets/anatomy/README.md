@@ -9,6 +9,7 @@
 | `scene-template.mjs` | 장면 그림 틀. 복사해서 물체만 바꾼다 |
 | `icon-template.mjs` | 아이콘 틀(계산기·모듈 예) |
 | `example-pv.mjs` · `example-heater.mjs` · `example-tower.mjs` · `example-icons.mjs` | 완성 예시(태양광 지붕, 태양열 온수기 욕실 단면, 탑형 태양열 발전소, 아이콘 17개) |
+| `example-icons-tech.mjs` | 생활 물건 아이콘 28개(표지용 돌도끼·유선 전화·스마트폰, 자원 8가지, 스마트워치·구명조끼, 드론·경기장, 칠판·볼록 모니터·전자 칠판 …). `node example-icons-tech.mjs axe,landline`처럼 이름을 주면 그것만 그린다 |
 | `shoot.mjs` | `out/*.html` → 투명 배경 2배 PNG |
 | `finish.py` | 여백 자르기 → `out/final/*.webp`, 번호 자리를 잘린 그림 비율로 → `out/final/spots.json`, 검사 시트 → `out/final/contact.png` |
 

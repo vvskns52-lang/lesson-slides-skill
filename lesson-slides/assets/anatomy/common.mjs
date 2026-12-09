@@ -61,7 +61,35 @@ export const PALETTE = CSS + CSS2 + CSS3 + `
 .water>.iso-top,.water>.iso-fill{fill:#BFDDF2}.water>.iso-shade{fill:#9CC6E6}
 .warm>.iso-top,.warm>.iso-fill,.warm>.iso-shade{fill:#FFD98A}
 .sand>.iso-top,.sand>.iso-fill{fill:#EFE6D2}
-.steel>.iso-top{fill:#F0F2F4}.steel>.iso-shade{fill:#D5DAE0}.ok{fill:#3BB273}`;
+.steel>.iso-top{fill:#F0F2F4}.steel>.iso-shade{fill:#D5DAE0}.ok{fill:#3BB273}
+.tire>.iso-top,.tire>.iso-fill,.tire>.iso-shade{fill:#2B3138}
+.body>.iso-top{fill:#F4F6F8}.body>.iso-fill{fill:#E3E8EE}.body>.iso-shade{fill:#C9D1DA}
+.glassd>.iso-top,.glassd>.iso-fill{fill:#4E6A88}.glassd>.iso-shade{fill:#3B5470}
+.stone>.iso-top,.stone>.iso-fill{fill:#C9C3B6}.stone>.iso-shade{fill:#ADA697}
+.stone2>.iso-top,.stone2>.iso-fill{fill:#DCD6CA}.stone2>.iso-shade{fill:#BDB6A8}
+.honey>.iso-top{fill:#F6C760}.honey>.iso-fill{fill:#EDB342}.honey>.iso-shade{fill:#D49A2A}
+.brick>.iso-top{fill:#E9DDCB}.brick>.iso-fill{fill:#D9C7AE}.brick>.iso-shade{fill:#C3AE92}
+.red>.iso-top,.red>.iso-fill{fill:#D8452F}.red>.iso-shade{fill:#B5361F}
+.lens>.iso-top{fill:#9CC6E6}.lens>.iso-fill{fill:#7FB2E0}.lens>.iso-shade{fill:#5E95C8}
+.wood>.iso-top{fill:#D9A86C}.wood>.iso-fill{fill:#C99558}.wood>.iso-shade{fill:#A97A43}
+.wood .tb-body{fill:#C99558}.wood .tb-shine{fill:#E2BB86}.wood .tb-shade{fill:#9A6C38}
+.cord .tb-body{fill:#8A6A45}.cord .tb-shine{fill:#B08D63}.cord .tb-shade{fill:#5E4528}
+.red .tb-body{fill:#D8452F}.red .tb-shine{fill:#EE7A62}.red .tb-shade{fill:#A8301C}
+.navy .tb-body{fill:#2A3B4F}.navy .tb-shine{fill:#4C6580}.navy .tb-shade{fill:#1A2633}
+.steel .tb-body,.steelT .tb-body{fill:#DDE2E8}.steel .tb-shine,.steelT .tb-shine{fill:#FFFFFF}.steel .tb-shade,.steelT .tb-shade{fill:#AEB7C1}
+.hotT .tb-body{fill:#F08A3C}.hotT .tb-shine{fill:#F7B27A}.hotT .tb-shade{fill:#C9651F}
+.leafT .tb-body{fill:#7FAE6C}.leafT .tb-shine{fill:#A8D095}.leafT .tb-shade{fill:#5C8A4B}
+.cable .tb-body{fill:#8FA0B2}.cable .tb-shine{fill:#C8D2DC}.cable .tb-shade{fill:#6B7C8E}
+.skin>.iso-top,.skin>.iso-fill{fill:#F6D2B4}.skin>.iso-shade{fill:#E2B08C}
+.hair>.iso-top,.hair>.iso-fill{fill:#3A3330}.hair>.iso-shade{fill:#26211F}
+.paper>.iso-top,.paper>.iso-fill{fill:#FBF8F1}.paper>.iso-shade{fill:#E6E0D3}
+.gold>.iso-top{fill:#F8D46A}.gold>.iso-fill{fill:#EDBE45}.gold>.iso-shade{fill:#C99A26}
+.bill>.iso-top{fill:#BFE0C2}.bill>.iso-fill{fill:#A6CFA9}.bill>.iso-shade{fill:#86B58A}
+.board>.iso-top,.board>.iso-fill,.board>.iso-shade{fill:#1E2A36}
+.chalk>.iso-top,.chalk>.iso-fill,.chalk>.iso-shade{fill:#3F6B55}
+.beige>.iso-top{fill:#EEE8DA}.beige>.iso-fill{fill:#E2DAC8}.beige>.iso-shade{fill:#C9BFA9}
+.grassd>.iso-top,.grassd>.iso-fill{fill:#8DBF74}.grassd>.iso-shade{fill:#6FA35A}
+.soil>.iso-top,.soil>.iso-fill,.soil>.iso-shade{fill:#7A5A3E}`;
 export const add = (a, b, s = 1) => a.map((v, i) => v + b[i] * s);
 export const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
 export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];

@@ -16,7 +16,7 @@ bundle.json 예시
     {"lesson_no": 1, "title": "태양광과 태양열", "pages": "교과서 196~199쪽", "deck": "decks/lesson1"},
     {"lesson_no": 2, "title": "풍력·수력·지열", "pages": "교과서 200~203쪽", "deck": "decks/lesson2"}
   ],
-  "forbidden": ["모둠 활동", "모둠별로", "짝 활동", "1점", "배점", "점수판"]   # 선택: 슬라이드에 나오면 안 되는 말
+  "forbidden": ["모둠 활동", "모둠별로", "짝 활동", "1점", "배점", "점수판", "일어나", "앉기", "번쩍", "공책에 써"]   # 선택: 슬라이드에 나오면 안 되는 말
 }
 
 deck 폴더는 슬라이드 게시본을 내려받은 그대로: <deck>/project/deck.json, <deck>/project/slides/<id>.html
